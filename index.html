@@ -102,15 +102,6 @@ main .band{padding-top:0}main .band:first-child{padding-top:clamp(20px,4vw,48px)
  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;font-weight:700}}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 
-body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(safe-area-inset-top),20px)}
-[hidden]{display:none!important}
-.ref{position:sticky;top:0;z-index:3;background:var(--paper);padding-bottom:6px}
-.refbox{max-height:32vh;overflow:auto;border-radius:12px;background:#f4f5f1;-webkit-overflow-scrolling:touch}
-.refbox img{display:block;width:calc(var(--z,1)*100%);max-width:none;height:auto}
-.zoom{display:flex;gap:6px;margin-top:6px;align-items:center}.zoom button{min-height:40px;padding:0 12px}
-.kph{display:flex;gap:10px;align-items:center}.kph img{width:96px;height:64px;object-fit:cover;border-radius:8px;background:#f4f5f1}
-.offline{font-size:13px;color:var(--mute)}
-
 .bfam{margin:10px 0 4px;font-size:15px;color:var(--acc2);font-weight:700}
 #btypes .chip,#broots .chip{min-height:40px;padding:0 12px;font-size:15px}
 .bcard{background:var(--paper);border-radius:16px;padding:14px;margin-top:12px}
@@ -120,6 +111,8 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .blinks{display:flex;flex-wrap:wrap;gap:6px}.blinks button{min-height:40px;padding:4px 12px;font-size:15px;text-align:start;line-height:1.2;height:auto}
 .blinks small{display:block;color:var(--mute);font-size:12.5px}
 .bnotes{display:flex;flex-wrap:wrap;gap:6px}.bnotes span{background:var(--card);border-radius:8px;padding:4px 10px}.bnotes b{color:var(--acc2)}
+body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(safe-area-inset-top),20px)}
+#readv .staffbox{cursor:pointer}#readv .staffbox.on{outline:3px solid var(--acc)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -127,43 +120,44 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 <header class="band wood">
  <div class="in">
   <h1>Del pentagrama al acorde</h1>
-  <p class="lead">Elige primero la llave con su armadura (queda guardada) y luego marca las notas mirando la foto de la partitura. La app encuentra la tonalidad y la escala de la canción, y te muestra cada acorde en el mástil de tu instrumento. Funciona sin internet.</p>
+  <p class="lead">Fotografía primero la llave con su armadura (queda guardada) y luego la partitura. La app encuentra la tonalidad y la escala de la canción, y te muestra cada acorde en el mástil de tu instrumento.</p>
   <div class="chips" id="insts" role="group" aria-label="Instrumento"></div>
   <div class="steps">
    <div class="step">
     <h3><span class="num">1</span>Llave y armadura</h3>
-    <p class="hint" style="margin:0">Mira la clave y cuenta los ♯ o ♭ al inicio del pentagrama. Elige aquí: queda guardada para las próximas veces.</p>
+    <label class="shot small" id="shot2"><input type="file" accept="image/*" id="f2"><span><b>Foto de la llave</b><br><span class="hint">De cerca: la clave y sus ♯ o ♭</span></span></label>
+    <div class="row"><button class="pri" id="read2" disabled>Leer llave</button></div>
     <div class="row">
      <select id="clef" aria-label="Clave"><option value="sol">Clave de sol</option><option value="fa">Clave de fa</option></select>
      <select id="ks" aria-label="Armadura"></select>
     </div>
-    <div class="kph"><label class="shot small" id="shot2" style="flex:1;min-height:64px"><input type="file" accept="image/*" id="f2"><span><b>Foto de la llave</b> <span class="hint">(opcional, se guarda como recordatorio)</span></span></label></div>
     <p class="ksaved" id="ksaved"></p>
    </div>
    <div class="step">
-    <h3><span class="num">2</span>Pentagrama</h3>
-    <div class="ref" id="ref">
-     <label class="shot small" id="shot1"><input type="file" accept="image/*" id="f1"><span><b>Tomar o elegir foto</b><br><span class="hint">Solo vale el pentagrama del centro: queda arriba mientras copias las notas</span></span></label>
-     <div id="refv" hidden><div class="refbox" id="refbox"><img id="refimg" alt="Foto del pentagrama"></div>
-      <div class="zoom"><button id="zin" aria-label="Acercar">＋</button><button id="zout" aria-label="Alejar">－</button><button id="clr1">Quitar foto</button><button id="chg1">Otra foto</button></div></div>
-    </div>
-    <div class="staffbox" id="istaff"></div>
-    <div class="row"><div class="chips" id="accs"></div></div>
-    <p class="hint" style="margin:0">Toca una línea o un espacio para poner o quitar una nota, como en la foto. Luego «Añadir acorde» por cada compás o acorde.</p>
-    <div class="row"><button class="pri" id="addst">Añadir acorde</button><button id="clrst">Borrar</button></div>
+    <h3><span class="num">2</span>Foto del pentagrama</h3>
+    <label class="shot" id="shot1"><input type="file" accept="image/*" id="f1"><span><b>Tomar o elegir foto</b><br><span class="hint">Pon el acorde en el centro: solo se lee el pentagrama del centro</span></span></label>
+    <div class="row"><button class="pri" id="read1" disabled>Leer notas</button><button id="clr1" hidden>Quitar foto</button></div>
    </div>
   </div>
   <p class="status" id="status" role="status"></p>
+  <div id="readv"></div>
   <details class="more" id="more">
-   <summary>Otras formas: escribir las notas o abrir MusicXML</summary>
+   <summary>Otras formas: escribir notas, marcar el pentagrama o MusicXML</summary>
    <div class="tabs" role="tablist">
     <button role="tab" id="t-text" aria-selected="true">Escribir</button>
+    <button role="tab" id="t-staff" aria-selected="false">Marcar</button>
     <button role="tab" id="t-xml" aria-selected="false">MusicXML</button>
    </div>
    <div id="p-text">
     <textarea id="txt" spellcheck="false" aria-label="Notas"></textarea>
     <p class="hint">Un acorde o compás por grupo, separados con <b>|</b>. Vale <b>La3 Do4 Mi4</b>, <b>A3 C4 E4</b> o <b>sol si re fa</b>.</p>
     <div class="row"><button class="pri" id="go">Analizar</button><button id="ex">Ejemplo</button></div>
+   </div>
+   <div id="p-staff" hidden>
+    <div class="staffbox" id="istaff"></div>
+    <div class="row" style="margin-top:8px"><div class="chips" id="accs"></div></div>
+    <p class="hint">Toca una línea o un espacio para poner o quitar una nota. Usa la clave elegida arriba.</p>
+    <div class="row"><button class="pri" id="addst">Añadir acorde</button><button id="clrst">Borrar</button></div>
    </div>
    <div id="p-xml" hidden>
     <input type="file" id="file" accept=".xml,.musicxml,.mxl" aria-label="Archivo MusicXML">
@@ -219,7 +213,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
   <details>
    <summary>Afinaciones usadas y cómo se calcula</summary>
    <table class="stack" style="margin-top:8px"><thead><tr><th>Instrumento</th><th>Afinación</th><th>Nota</th></tr></thead><tbody id="tunings"></tbody></table>
-   <p class="hint">La tonalidad se decide con la armadura (que deja dos opciones: mayor o su relativa menor), el primer y el último acorde, la presencia del acorde de dominante (V) y qué notas aparecen: si sube el 7.º grado de la menor, es menor armónica; si suben el 6.º y el 7.º, menor melódica. Esta versión funciona sin internet y sin Claude: la foto queda de guía y tú marcas las notas. Revisa lo marcado en «Otras formas › Escribir».</p>
+   <p class="hint">La tonalidad se decide con la armadura (que deja dos opciones: mayor o su relativa menor), el primer y el último acorde, la presencia del acorde de dominante (V) y qué notas aparecen: si sube el 7.º grado de la menor, es menor armónica; si suben el 6.º y el 7.º, menor melódica. La lectura de fotos se hace en el mismo teléfono, sin internet y sin Claude, y puede equivocarse: toca un acorde leído para corregirlo en el pentagrama.</p>
    <p class="hint">Consulta también la <a href="acordes.html">Biblioteca de acordes</a> y las <a href="escalas.html">Bases de escalas</a>.</p>
   </details>
  </div>
@@ -593,7 +587,7 @@ function rootPc(id){return C.pcOf(id.root.L,id.root.a)}
 function render(){
  const R=$('res');save();
  if(!st.chords.length&&st.preview){st.hz=null;R.innerHTML=`<div class="panel" id="cp">${chordPanel(INS())}</div>`;return}
- if(!st.chords.length){R.innerHTML=`<div class="empty"><h2>Aún no hay notas</h2><p>Elige la llave (paso 1) y marca las notas del pentagrama (paso 2) o pulsa <button id="ex2">Ver un ejemplo</button></p></div>`;$('ex2').onclick=()=>{$('txt').value=EX;runText()};return}
+ if(!st.chords.length){R.innerHTML=`<div class="empty"><h2>Aún no hay notas</h2><p>Toma la foto del pentagrama (paso 1) o pulsa <button id="ex2">Ver un ejemplo</button></p></div>`;$('ex2').onclick=()=>{$('txt').value=EX;runText()};return}
  const K=KEY(),sc=K.sc,sn=C.scaleNotes(K.root,sc),tri=C.harmonize(K.root,sc,false),sev=C.harmonize(K.root,sc,true);st.hz={tri,sev};
  const why=[];
  if(st.ks!==null)why.push(`Armadura: ${C.ksName(st.ks)}, que corresponde a ${N(C.KMAJ[st.ks+7])} mayor o a ${N(C.KMIN[st.ks+7])} menor.`);
@@ -694,8 +688,8 @@ async function copyAll(){const K=KEY();const lines=[`Tonalidad: ${keyLabel(K)} (
 // ---------- inputs
 function runText(){const r=C.parseText($('txt').value);if(r.bad.length)status('No reconocí: '+r.bad.join(', '));if(!r.chords.length){status('Escribe al menos una nota, por ejemplo: La Do Mi');return}if(!r.bad.length)status('');analyse(r.chords)}
 $('go').onclick=runText;$('ex').onclick=()=>{$('txt').value=EX;runText()};
-function setTab(k){for(const t of['text','xml']){$('t-'+t).setAttribute('aria-selected',t===k);$('p-'+t).hidden=t!==k}}
-['text','xml'].forEach(k=>$('t-'+k).onclick=()=>setTab(k));
+function setTab(k){for(const t of['text','staff','xml']){$('t-'+t).setAttribute('aria-selected',t===k);$('p-'+t).hidden=t!==k}}
+['text','staff','xml'].forEach(k=>$('t-'+k).onclick=()=>setTab(k));
 function drawIstaff(){$('istaff').innerHTML=staffSVG(st.staff,{clef:st.clef==='fa'?'F':'G',w:340,interactive:true});
  $('accs').innerHTML=[['k','Según armadura'],['0','♮'],['1','♯'],['-1','♭']].map(([a,l])=>`<button class="chip" data-acc="${a}" aria-pressed="${String(st.acc)===a}">${l}</button>`).join('')}
 $('istaff').onclick=e=>{const d=e.target.dataset?.d;if(d===undefined)return;const dd=+d,L=((dd%7)+7)%7,o=Math.floor(dd/7);const i=st.staff.findIndex(n=>n.L===L&&n.o===o);
@@ -708,7 +702,7 @@ async function readXML(file){if(/\.mxl$/i.test(file.name)){if(!window.JSZip)thro
 $('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const ms=C.parseXML(await readXML(f));if(!ms.length)throw new Error('No encontré notas.');
  $('txt').value=ms.map(m=>{const seen=new Set();return m.filter(n=>{const k=C.midiOf(n);if(seen.has(k))return false;seen.add(k);return true}).map(tok).join(' ')}).join(' | ');status(ms.length+' compases leídos.');analyse(ms)}catch(er){status(er.message)}};
 function fillKs(){$('ks').innerHTML='<option value="">Armadura: no sé</option>'+[...Array(15)].map((_,i)=>{const k=i-7;return `<option value="${k}" ${st.ks===k?'selected':''}>${esc(C.ksName(k)+' · '+N(C.KMAJ[i])+' / '+N(C.KMIN[i])+'m')}</option>`}).join('');$('clef').value=st.clef;
- $('ksaved').innerHTML=st.ks===null?'<span class="hint">Elige la llave primero: queda guardada para las próximas veces.</span>':`Llave guardada: clave de ${esc(st.clef)}, ${esc(C.ksName(st.ks))} (${esc(N(C.KMAJ[st.ks+7]))} mayor / ${esc(N(C.KMIN[st.ks+7]))} menor). Se usará las próximas veces. <button id="kclr">Cambiar</button>`;
+ $('ksaved').innerHTML=st.ks===null?'<span class="hint">Lee o elige la llave primero: queda guardada para las próximas veces.</span>':`Llave guardada: clave de ${esc(st.clef)}, ${esc(C.ksName(st.ks))} (${esc(N(C.KMAJ[st.ks+7]))} mayor / ${esc(N(C.KMIN[st.ks+7]))} menor). Se usará en las próximas lecturas. <button id="kclr">Cambiar</button>`;
  const kc=$('kclr');if(kc)kc.onclick=()=>{st.ks=null;fillKs();computeKeys();save();if(st.chords.length)render()}}
 $('ks').onchange=e=>{st.ks=e.target.value===''?null:+e.target.value;fillKs();save();computeKeys();st.preview=null;render();drawIstaff()};
 $('clef').onchange=e=>{st.clef=e.target.value;save();fillKs();drawIstaff()};
@@ -733,17 +727,310 @@ $('bclr').onclick=()=>{st.pick=null;drawB()};
 $('bgo').onclick=()=>{const I=INS(),id=st.bid;if(!id)return;const notes=pickNotes(I);const own=C.describeV(I,id,{fr:st.pick.slice(),sc:-1});const fd=own.fr.filter(f=>f>0);own.mn=fd.length?Math.min(...fd):0;own.mx=Math.max(0,...own.fr);own.pos=own.mn;
  st.preview={notes,id,h:'b'+own.fr.join('.'),own,ownI:I.k};st.mode='full';render();try{$('res').scrollIntoView()}catch(e){}hear(I,own)};
 
-// ---------- fotos de guía (sin Claude: nada sale del teléfono)
-let zoom=1;
-function setPhoto(n,file){if(n===1){st.img1=file;const has=!!file;$('shot1').hidden=has;$('refv').hidden=!has;if(has){const im=new Image();im.onload=()=>{const y=Math.round(im.naturalHeight*.2),hh=Math.round(im.naturalHeight*.6),c=document.createElement('canvas');c.width=im.naturalWidth;c.height=hh;c.getContext('2d').drawImage(im,0,y,im.naturalWidth,hh,0,0,im.naturalWidth,hh);$('refimg').src=c.toDataURL('image/jpeg',.9)};im.src=URL.createObjectURL(file);zoom=1;$('refbox').style.setProperty('--z',1)}return}
- if(!file)return;const im=new Image();im.onload=()=>{const s=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-  try{st.kimg=c.toDataURL('image/jpeg',.7);localStorage.setItem('pac-kimg',st.kimg)}catch(e){}showK()};im.src=URL.createObjectURL(file)}
-function showK(){const b=$('shot2');b.querySelector('img')?.remove();if(st.kimg){const i=document.createElement('img');i.alt='Foto de la llave guardada';i.src=st.kimg;b.appendChild(i)}}
+// ---------- OMR local: lee pentagramas de una foto en el propio teléfono (sin Claude, sin internet)
+const OMR=(()=>{
+const W0=1000;
+async function load(src,Wt){
+ const bmp=await createImageBitmap(src,{imageOrientation:'from-image'});
+ const s=Math.min(1,(Wt||W0)/bmp.width),W=Math.round(bmp.width*s),H=Math.round(bmp.height*s);
+ const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bmp,0,0,W,H);
+ const d=g.getImageData(0,0,W,H).data,gray=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++)gray[i]=.299*d[4*i]+.587*d[4*i+1]+.114*d[4*i+2];
+ return{W,H,gray};
+}
+function binarize({W,H,gray}){
+ // umbral local (media en ventana) con imagen integral
+ const I=new Float64Array((W+1)*(H+1));
+ for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=gray[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+r}}
+ const R=Math.max(8,Math.round(W/28)),m=new Uint8Array(W*H);
+ for(let y=0;y<H;y++){const y0=Math.max(0,y-R),y1=Math.min(H,y+R+1);
+  for(let x=0;x<W;x++){const x0=Math.max(0,x-R),x1=Math.min(W,x+R+1);
+   const mean=(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((y1-y0)*(x1-x0));
+   const v=gray[y*W+x];if(v<mean*.8&&v<mean-22)m[y*W+x]=1}}
+ return m;
+}
+function fillHoles(m,W,H,d){
+ const lab=new Int32Array(W*H),out=new Uint8Array(m),st=new Int32Array(W*H);const maxA=.75*d*d;
+ for(let i=0;i<W*H;i++){if(m[i]||lab[i])continue;let sp=0,n=0,x0=1e9,x1=-1,y0=1e9,y1=-1,edge=false;st[sp++]=i;lab[i]=1;const list=[];
+  while(sp){const p=st[--sp];list.push(p);n++;const x=p%W,y=(p-x)/W;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(!x||!y||x===W-1||y===H-1)edge=true;
+   if(n>maxA*1.2){/* demasiado grande: seguir marcando sin guardar */}
+   if(x>0&&!m[p-1]&&!lab[p-1]){lab[p-1]=1;st[sp++]=p-1}if(x<W-1&&!m[p+1]&&!lab[p+1]){lab[p+1]=1;st[sp++]=p+1}
+   if(y>0&&!m[p-W]&&!lab[p-W]){lab[p-W]=1;st[sp++]=p-W}if(y<H-1&&!m[p+W]&&!lab[p+W]){lab[p+W]=1;st[sp++]=p+W}}
+  if(!edge&&n<=maxA&&x1-x0<=1.3*d&&y1-y0<=1*d)for(const p of list)out[p]=1}
+ return out}
+function deskew(m,W,H){
+ const pts=[];for(let y=0;y<H;y+=1)for(let x=0;x<W;x+=2)if(m[y*W+x])pts.push(x,y);
+ let best=0,bs=-1;
+ for(let a=-8;a<=8;a+=.25){const t=Math.tan(a*Math.PI/180),P=new Float64Array(H+W);
+  for(let i=0;i<pts.length;i+=2){const yy=Math.round(pts[i+1]-pts[i]*t+W*.5);if(yy>=0&&yy<H+W)P[yy]++}
+  let s=0;for(let i=0;i<P.length;i++)s+=P[i]*P[i];if(s>bs){bs=s;best=a}}
+ return Math.tan(best*Math.PI/180);
+}
+function peaks(P,thr){const out=[];let i=0;const n=P.length;
+ while(i<n){if(P[i]>=thr){let j=i,mx=i,sum=0,ws=0;while(j<n&&P[j]>=thr){if(P[j]>P[mx])mx=j;sum+=P[j];ws+=P[j]*j;j++}out.push({y:ws/sum,w:j-i,v:P[mx]});i=j}else i++}
+ return out}
+function findStaves(m,W,H,t){
+ // perfil horizontal a lo largo de las líneas inclinadas
+ const P=new Float64Array(H);
+ for(let y=0;y<H;y++){let c=0;for(let x=0;x<W;x+=1){const yy=Math.round(y+x*t-W*.5*t);if(yy>=0&&yy<H&&m[yy*W+x])c++}P[y]=c}
+ let mx=0;for(const v of P)mx=Math.max(mx,v);
+ const pk=peaks(P,mx*.38);
+ const st=[];
+ for(let i=0;i+4<pk.length;i++){const g=pk.slice(i,i+5),sp=[];for(let k=0;k<4;k++)sp.push(g[k+1].y-g[k].y);
+  const d=sp.reduce((a,b)=>a+b)/4;if(d<5)continue;if(sp.every(s=>Math.abs(s-d)<d*.22))st.push({lines:g.map(p=>p.y),d,thick:g.reduce((a,p)=>a+p.w,0)/5,i})}
+ // quitar solapados
+ const out=[];for(const s of st)if(!out.some(o=>Math.abs(o.lines[0]-s.lines[0])<o.d*3))out.push(s);
+ return{staves:out,P}
+}
+function refine(m,W,H,t,S){
+ // desplazamiento vertical local por franjas (papel curvo)
+ const n=20,sw=W/n,off=[];
+ for(let k=0;k<n;k++){const xa=Math.round(k*sw),xb=Math.round((k+1)*sw);let best=0,bv=-1;
+  for(let dy=-Math.round(S.d*.45);dy<=Math.round(S.d*.45);dy++){let v=0;
+   for(const L of S.lines)for(let x=xa;x<xb;x+=2){const yy=Math.round(L+dy+x*t-W*.5*t);if(yy>=0&&yy<H&&m[yy*W+x])v++}
+   if(v>bv){bv=v;best=dy}}
+  off.push({x:(xa+xb)/2,dy:best,v:bv})}
+ const vmax=Math.max(...off.map(o=>o.v)),strong=off.map(o=>o.v>=vmax*.45);
+ const si=strong.map((b,i)=>b?i:-1).filter(i=>i>=0);
+ S.x0=si.length?off[si[0]].x-sw/2:0;S.x1=si.length?off[si[si.length-1]].x+sw/2:W;
+ for(let i=0;i<n;i++)if(!strong[i]){let j=si.reduce((a,b)=>Math.abs(b-i)<Math.abs(a-i)?b:a,si[0]);off[i].dy=off[j].dy}
+ const sm=off.map((o,i)=>{const a=off.slice(Math.max(0,i-1),i+2).map(q=>q.dy).sort((p,q)=>p-q);return{x:o.x,dy:a[Math.floor(a.length/2)]}});
+ S.dyAt=x=>{if(x<=sm[0].x)return sm[0].dy;for(let i=1;i<sm.length;i++)if(x<=sm[i].x){const f=(x-sm[i-1].x)/(sm[i].x-sm[i-1].x);return sm[i-1].dy*(1-f)+sm[i].dy*f}return sm[sm.length-1].dy};
+ S.lineY=(k,x)=>S.lines[k]+S.dyAt(x)+x*t-W*.5*t; // k: 0=arriba … 4=abajo
+ S.top=x=>S.lineY(0,x);S.bot=x=>S.lineY(4,x);
+ S.step=x=>(S.bot(x)-S.top(x))/8;
+}
+function removeLines(m,W,H,S,t){
+ const r=new Uint8Array(m),th=Math.max(1,Math.round(S.thick*1.0)),maxRun=Math.round(S.thick*2+2);
+ for(let x=0;x<W;x++){const st=S.step(x);
+  for(let k=-6;k<=10;k++){ // líneas del pentagrama y posibles adicionales
+   const yc=Math.round(S.bot(x)-k*2*st);if(yc<0||yc>=H)continue;
+   if(k<0||k>4)continue;
+   for(let y=yc-th-1;y<=yc+th+1;y++){if(y<0||y>=H||!r[y*W+x])continue;
+    let a=y,b=y;while(a>0&&m[(a-1)*W+x])a--;while(b<H-1&&m[(b+1)*W+x])b++;
+    if(b-a+1<=maxRun)for(let q=a;q<=b;q++)r[q*W+x]=0}}}
+ return r}
+function integ(m,W,H){const I=new Int32Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=m[y*W+x];I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+r}}
+ return(x0,y0,x1,y1)=>{x0=Math.max(0,Math.round(x0));y0=Math.max(0,Math.round(y0));x1=Math.min(W,Math.round(x1));y1=Math.min(H,Math.round(y1));if(x1<=x0||y1<=y0)return 0;
+  return(I[y1*(W+1)+x1]-I[y0*(W+1)+x1]-I[y1*(W+1)+x0]+I[y0*(W+1)+x0])/((x1-x0)*(y1-y0))}}
+// --- objetos por columnas (sin las filas de las líneas)
+function colObjects(r,W,H,S,x0,x1,yA,yB){
+ const cnt=[];for(let x=Math.max(0,Math.round(x0));x<Math.min(W,Math.round(x1));x++){let c=0;const a=Math.max(0,Math.round(yA(x))),b=Math.min(H-1,Math.round(yB(x)));for(let y=a;y<=b;y++)c+=r[y*W+x];cnt.push({x,c})}
+ const gap=Math.max(2,Math.round(S.d*.1));const objs=[];let cur=null;for(const {x,c} of cnt){if(c>=2){if(cur&&x-cur.x1<=gap)cur.x1=x;else{cur={x0:x,x1:x};objs.push(cur)}}}
+ for(const o of objs){let top=1e9,bot=-1,mass=0;const cols=[];
+  for(let x=o.x0;x<=o.x1;x++){let c=0,ys=[];const a=Math.max(0,Math.round(yA(x))),b=Math.min(H-1,Math.round(yB(x)));for(let y=a;y<=b;y++)if(r[y*W+x]){c++;ys.push(y);if(y<top)top=y;if(y>bot)bot=y}mass+=c;cols.push({x,c,ys})}
+  Object.assign(o,{top,bot,h:bot-top+1,w:o.x1-o.x0+1,mass,cols})}
+ return objs.filter(o=>o.bot>=0)}
+function mergeThin(objs,d){const out=[];for(const o of objs){const a=out[out.length-1];
+  if(a&&o.x0-a.x1<=.5*d&&a.w<.4*d&&a.h>=1.2*d&&o.h<1.2*d&&o.top>=a.top-.1*d&&o.bot<=a.bot+.3*d){
+   const cols=a.cols.slice();for(let x=a.x1+1;x<o.x0;x++)cols.push({x,c:0,ys:[]});cols.push(...o.cols);
+   out[out.length-1]={x0:a.x0,x1:o.x1,top:Math.min(a.top,o.top),bot:Math.max(a.bot,o.bot),h:Math.max(a.bot,o.bot)-Math.min(a.top,o.top)+1,w:o.x1-a.x0+1,mass:a.mass+o.mass,cols}}
+  else out.push(o)}return out}
+function classifyAcc(o,d){
+ if(o.h<1.15*d||o.h>3.8*d||o.w<.25*d||o.w>1.5*d)return null;
+ const tall=o.cols.filter(c=>c.c>=.55*o.h);if(!tall.length)return null;
+ const groups=[];for(const c of tall){const g=groups[groups.length-1];if(g&&c.x-g.x1<=2)g.x1=c.x,g.cs.push(c);else groups.push({x0:c.x,x1:c.x,cs:[c]})}
+ const yc=g=>{let s=0,n=0;for(const c of g.cs)for(const y of c.ys){s+=y;n++}return s/n};
+ if(groups.length===1){
+  // bemol: una plica a la izquierda y la panza abajo a la derecha
+  const g=groups[0];if((g.x0-o.x0)>o.w*.45)return null;
+  let up=0,dn=0;const mid=o.top+o.h*.5;for(const c of o.cols)if(c.x>g.x1+1)for(const y of c.ys)(y<mid?up++:dn++);
+  if(dn>up*1.3&&dn>0)return{a:-1,yc:o.top+o.h*.72};return null}
+ if(groups.length>=2){const g1=groups[0],g2=groups[groups.length-1];const sep=g2.x0-g1.x1;if(sep<.15*d)return null;
+  const c1=yc(g1),c2=yc(g2);if(c2-c1>o.h*.18)return{a:0,yc:o.top+o.h*.5};return{a:1,yc:o.top+o.h*.5}}
+ return null}
+function findClef(r,W,H,S,xMax){
+ const d=S.d;const up=x=>S.top(x)-2.6*d,u2=x=>S.top(x)-.45*d,lo=x=>S.bot(x)+.45*d,l2=x=>S.bot(x)+2.6*d;
+ const A=[],B=[];const xs=Math.max(0,Math.round(S.x0-.6*d));for(let x=0;x<xMax;x++)if(x<xs){A.push(0);B.push(0)}else{let a=0,b=0;for(let y=Math.max(0,Math.round(up(x)));y<Math.round(u2(x));y++)a+=r[y*W+x];for(let y=Math.round(lo(x));y<Math.min(H,Math.round(l2(x)));y++)b+=r[y*W+x];A.push(a);B.push(b)}
+ const runs=V=>{const o=[];let c=null;for(let x=0;x<V.length;x++){if(V[x]){if(c&&x-c.x1<=3){c.x1=x;c.m+=V[x]}else{c={x0:x,x1:x,m:V[x]};o.push(c)}}}return o};
+ const RA=runs(A).filter(q=>q.x1-q.x0>=.25*d&&q.x1-q.x0<=2.8*d&&q.m>=.06*d*d),RB=runs(B).filter(q=>q.x1-q.x0>=.25*d&&q.x1-q.x0<=2.8*d&&q.m>=.06*d*d);
+ const F=integ(r,W,H);
+ for(const a of RA)for(const b of RB){const ca=(a.x0+a.x1)/2,cb=(b.x0+b.x1)/2;if(Math.abs(ca-cb)>.9*d||Math.min(a.x1,b.x1)<Math.max(a.x0,b.x0))continue;
+  const x0=Math.min(a.x0,b.x0)-.5*d,x1=Math.max(a.x1,b.x1)+.6*d;const inside=F(x0,S.top(ca),x1,S.bot(ca));if(inside<.12)continue;
+  const body=colObjects(r,W,H,S,Math.max(0,x0),Math.min(W,x0+4*d),q=>S.top(q)+S.thick*1.5,q=>S.bot(q)-S.thick*1.5);
+  let end=Math.max(a.x1,b.x1);const bo=body.find(o=>o.x1>=ca);if(bo)end=Math.max(end,bo.x1);
+  return{clef:'sol',x0:Math.round(x0),x1:Math.round(end+2)}}
+ // clave de fa: masa en los 3 espacios de arriba, a la izquierda, sin nada debajo de la 2.ª línea por fuera
+ const ob=colObjects(r,W,H,S,0,xMax,q=>S.top(q)-.4*d,q=>S.bot(q)+.4*d);
+ for(const o of ob){if(o.w<1.2*d||o.w>3.5*d)continue;const t0=S.top(o.x0),b0=S.bot(o.x0);
+  if(o.top>=t0-.5*d&&o.bot<=t0+3.4*d&&o.bot>t0+1.8*d&&o.mass>1.1*d*d)return{clef:'fa',x0:o.x0,x1:o.x1+Math.round(.5*d)}
+  if(o.h>1.5*d)break}
+ return null}
+function keySig(r,W,H,S,x0,clef){
+ const d=S.d;const objs=mergeThin(colObjects(r,W,H,S,x0,Math.min(W,x0+8.5*d),q=>S.top(q)-1.6*d,q=>S.bot(q)+.6*d),d);
+ let n=0,sign=0,last=x0,end=x0;
+ for(const o of objs){if(o.x0-last>2.2*d&&n)break;if(o.w<.18*d){last=o.x1;continue}
+  const c=classifyAcc(o,d);if((!c||c.a===0)&&!n&&o.x0<x0+.9*d){last=o.x1;continue}if(!c||c.a===0)break;const s=c.a>0?1:-1;if(sign&&s!==sign)break;
+  const xc=(o.x0+o.x1)/2,ps=(S.bot(xc)-c.yc)/S.step(xc),sh=clef==='fa'?-2:0,want=(s>0?[8,5,9,6,3,7,4]:[4,7,3,6,2,5,1])[n]+sh;
+  if(Math.abs(ps-want)>1.3&&Math.abs(ps-want+7)>1.3&&Math.abs(ps-want-7)>1.3)break;
+  sign=s;n++;last=o.x1;end=o.x1;if(n>=7)break}
+ return{ks:sign*n,end}}
+function heads(r,m,W,H,S,x0,t,r0){
+ const d=S.d,F=integ(r,W,H);const out=[];
+ const bw=.8*d,bh=.48*d;
+ for(let x=Math.round(x0+bw/2);x<W-bw/2;x+=2){const top=S.top(x),bot=S.bot(x);
+  for(let y=Math.round(top-5.2*d);y<bot+5.2*d;y+=2){
+   const f=F(x-bw/2,y-bh/2,x+bw/2,y+bh/2);if(f<.72)continue;
+   const L=F(x-1.25*d,y-bh/3,x-.65*d,y+bh/3),R=F(x+.65*d,y-bh/3,x+1.25*d,y+bh/3);if(L>.55&&R>.55)continue;
+   if(F(x-.15*d,y-.39*d,x+.15*d,y+.39*d)<.85)continue;
+   out.push({x,y,f,fill:1})}}
+ // huecas (blancas y redondas)
+ const ring=[];for(let k=0;k<20;k++){const a=k/20*2*Math.PI;ring.push([Math.cos(a),Math.sin(a)])}
+ if(0)for(let x=Math.round(x0+d);x<W-d;x+=2){const top=S.top(x),bot=S.bot(x);
+  for(let y=Math.round(top-5.2*d);y<bot+5.2*d;y+=2){
+   const c=F(x-.16*d,y-.09*d,x+.16*d,y+.09*d);if(c>.2)continue;
+   let hit=0;for(const [cx,cy] of ring){let any=0;for(const s of [.92,1,1.08]){const px=Math.round(x+cx*.5*d*s),py=Math.round(y+cy*.34*d*s);if(px>=0&&py>=0&&px<W&&py<H&&r[py*W+px])any=1}hit+=any}
+   if(hit<17)continue;let side=1;for(const k of [0,1,19,9,10,11]){const [cx,cy]=ring[k];let any=0;for(const sc of [.85,1,1.15]){const px=Math.round(x+cx*.5*d*sc),py=Math.round(y+cy*.34*d*sc);if(px>=0&&py>=0&&px<W&&py<H&&r[py*W+px])any=1}if(!any)side=0}if(!side)continue;
+   {const L=F(x-1.25*d,y-.15*d,x-.7*d,y+.15*d),R=F(x+.7*d,y-.15*d,x+1.25*d,y+.15*d);if(L>.4&&R>.4)continue}
+   const big=F(x-.9*d,y-.75*d,x+.9*d,y+.75*d);if(big>.55)continue;
+   out.push({x,y,f:hit/20*.9,fill:0})}}
+ // supresión de no máximos
+ out.sort((a,b)=>b.f-a.f);const keep=[];
+ for(const p of out)if(!keep.some(q=>Math.abs(q.x-p.x)<.75*d&&Math.abs(q.y-p.y)<.6*d))keep.push(p);
+ // descartar alteraciones (♯ ♭ ♮) que parecen cabezas una vez rellenas
+ return keep.filter(p=>{const ob=mergeThin(colObjects(r0,W,H,S,p.x-1.6*d,p.x+1.6*d,()=>p.y-2*d,()=>p.y+2*d),d).find(o=>o.x0<=p.x&&o.x1>=p.x);
+  if(!ob||ob.w>=1.05*d)return true;return !(ob.h>=1.3*d&&classifyAcc(ob,d))})}
+function barlines(m,W,H,S,x0,hs){
+ const d=S.d,out=[];let run=null;
+ for(let x=Math.round(x0);x<W;x++){const t=Math.round(S.top(x)),b=Math.round(S.bot(x));if(t<0||b>=H){continue}
+  let c=0;for(let y=t;y<=b;y++)c+=m[y*W+x];const full=c>=(b-t+1)*.93;
+  let ab=0,be=0;for(let xx=Math.max(0,x-3);xx<=Math.min(W-1,x+3);xx++){let a1=0,b1=0;for(let y=Math.round(t-.8*d);y<t-.2*d;y++)if(y>=0)a1+=m[y*W+xx];for(let y=Math.round(b+.2*d);y<b+.8*d;y++)if(y<H)b1+=m[y*W+xx];ab=Math.max(ab,a1);be=Math.max(be,b1)}
+  const ok=full&&ab<.25*.6*d&&be<.25*.6*d;
+  if(ok){if(!run)run={x0:x,x1:x};else run.x1=x}else if(run){out.push(run);run=null}}
+ if(run)out.push(run);
+ return out.filter(b=>b.x1-b.x0<.5*d&&!hs.some(h=>Math.abs(h.x-(b.x0+b.x1)/2)<.9*d)).map(b=>(b.x0+b.x1)/2)}
+function noteAcc(r,W,H,S,h,all){
+ const d=S.d;const objs=mergeThin(colObjects(r,W,H,S,h.x-2.3*d,h.x-.55*d,()=>h.y-1.9*d,()=>h.y+1.3*d),d);
+ if(!objs.length)return null;const o=objs[objs.length-1];
+ if(all.some(q=>q!==h&&q.x>=o.x0-.3*d&&q.x<=o.x1+.3*d))return null;
+ const c=classifyAcc(o,d);if(!c)return null;if(Math.abs(c.yc-h.y)>.5*d)return null;return c.a}
+async function analyse(src){
+ let im=await load(src);let m=binarize(im);let t=deskew(m,im.W,im.H);let fs=findStaves(m,im.W,im.H,t);
+ if(!fs.staves.length)return{error:'No encontré las 5 líneas del pentagrama. Acerca la cámara y pon el pentagrama derecho y al centro.'};
+ // normalizar el tamaño: unos 24 px entre líneas
+ const pick=st=>{const cy=im.H/2;let S=st[0];for(const s of st){const c=(s.lines[0]+s.lines[4])/2;if(Math.abs(c-cy)<Math.abs((S.lines[0]+S.lines[4])/2-cy))S=s}return S};
+ const d1=pick(fs.staves).d,Wt=Math.round(im.W*Math.max(.35,Math.min(2.2,24/d1)));
+ if(Math.abs(Wt-im.W)>im.W*.12){const im2=await load(src,Wt);if(im2.W!==im.W){im=im2;m=binarize(im);t=deskew(m,im.W,im.H);fs=findStaves(m,im.W,im.H,t);if(!fs.staves.length)return{error:'No encontré las 5 líneas del pentagrama.'}}}
+ const {W,H}=im;const S=pick(fs.staves);
+ refine(m,W,H,t,S);const mf=fillHoles(m,W,H,S.d);const r=removeLines(m,W,H,S,t),rf=removeLines(mf,W,H,S,t);
+ const clef=findClef(r,W,H,S,Math.min(W,Math.round(S.x0+7*S.d)));
+ let ks=null,start=Math.max(0,S.x0-.2*S.d);if(clef){const k=keySig(r,W,H,S,clef.x1,clef.clef);ks=k.ks;start=k.end+.3*S.d}
+ return{W,H,S,m,r,rf,t,clef,ks,start,ignored:fs.staves.length-1}}
+async function readKey(src,clefHint){const a=await analyse(src);if(a.error)throw{code:'omr',msg:a.error};
+ if(!a.clef){const k=keySig(a.r,a.W,a.H,a.S,a.S.x0,clefHint||'sol');return{clave:clefHint||'sol',armadura:k.ks,compas:null,_dbg:a}}
+ return{clave:a.clef.clef,armadura:a.ks,compas:null,_dbg:a}}
+async function readStaff(src,clefHint){
+ const a=await analyse(src);if(a.error)return{compases:[],legible:false,aviso:a.error};
+ const {W,H,S,m,r,rf,start}=a;const clave=a.clef?a.clef.clef:clefHint||'sol';
+ let hs=heads(rf,m,W,H,S,start,a.t,r).map(h=>{const st=S.step(h.x);return{...h,paso:Math.round((S.bot(h.x)-h.y)/st)}}).filter(h=>h.paso>=-9&&h.paso<=17);
+ // las cabezas deben caer en una línea o un espacio
+ hs=hs.filter(h=>{const st=S.step(h.x);return Math.abs((S.bot(h.x)-h.y)/st-h.paso)<.62});
+ // notas fuera del pentagrama necesitan líneas adicionales cerca
+ hs=hs.filter(h=>{if(h.paso>=-1&&h.paso<=9)return true;const d=S.d;let ok=0;const from=h.paso<0?-2:10,dir=h.paso<0?-1:1;
+  for(let p=from;dir<0?p>=h.paso-1:p<=h.paso+1;p+=2*dir){const y=Math.round(S.bot(h.x)-p*S.step(h.x));let c=0;for(let x=Math.round(h.x-.9*d);x<=h.x+.9*d;x++)for(let yy=y-2;yy<=y+2;yy++)if(x>=0&&x<W&&yy>=0&&yy<H&&m[yy*W+x]){c++;break}if(c>.9*d)ok++}
+  return ok>=1});
+ const bars=barlines(m,W,H,S,start,hs);
+ for(const h of hs)h.alt=noteAcc(r,W,H,S,h,hs);
+ hs.sort((p,q)=>p.x-q.x);
+ // acordes: cabezas alineadas en x; una melodía dentro de un compás se junta en un grupo
+ const chords=[];for(const h of hs){const c=chords[chords.length-1];if(c&&h.x-c.x<=.9*S.d){c.hs.push(h);c.x=(c.x*(c.hs.length-1)+h.x)/c.hs.length}else chords.push({x:h.x,hs:[h]})}
+ const bs=bars.slice().sort((p,q)=>p-q);const measOf=x=>bs.filter(b=>b<x).length;
+ const meas=[];for(const c of chords){const mi=measOf(c.x);const last=meas[meas.length-1];
+  if(last&&last.mi===mi&&last.single&&c.hs.length===1){last.hs.push(...c.hs);continue}
+  meas.push({mi,single:c.hs.length===1,hs:c.hs.slice()})}
+ for(let i=meas.length-1;i>0;i--)if(meas[i].single&&meas[i-1].single&&meas[i].mi===meas[i-1].mi){meas[i-1].hs.push(...meas[i].hs);meas.splice(i,1)}
+ const compases=meas.map(g=>({cifrado:[],notas:g.hs.map(h=>({clave,paso:h.paso,alteracion:h.alt===1?'#':h.alt===-1?'b':h.alt===0?'n':''}))}));
+ return{clave,armadura:a.clef?a.ks:null,pentagramas_ignorados:a.ignored,compases,legible:hs.length>0,aviso:hs.length?'':'No encontré cabezas de nota en el pentagrama del centro. Acerca la cámara a las notas.',_dbg:{a,hs,bars}}}
+return{readKey,readStaff,analyse,_int:{colObjects,classifyAcc,findClef}};
+})();
+
+// ---------- photos (lectura local)
+let sample=null,maxImgs=1;
+function setPhoto(n,file){st['img'+n]=file;const box=$('shot'+n);box.querySelector('img')?.remove();box.querySelectorAll('.veil').forEach(x=>x.remove());if(!file){box.style.aspectRatio='';box.style.minHeight=''}if(file){const im=document.createElement('img');im.alt='Foto elegida';im.src=URL.createObjectURL(file);box.appendChild(im);if(n===1){im.style.objectFit='cover';im.onload=()=>{box.style.aspectRatio=im.naturalWidth+'/'+im.naturalHeight;box.style.minHeight='0'}}else{box.style.aspectRatio='';box.style.minHeight=''}if(n===1)for(const pos of ['top','bottom']){const v=document.createElement('div');v.className='veil';v.style[pos]='0';box.appendChild(v)}}
+ if(n===1)$('clr1').hidden=!file;updBtns()}
+function updBtns(){$('read1').disabled=!(sample&&st.img1);$('read2').disabled=!(sample&&st.img2)}
 $('f1').onchange=e=>setPhoto(1,e.target.files[0]||null);$('f2').onchange=e=>setPhoto(2,e.target.files[0]||null);
-$('clr1').onclick=e=>{e.preventDefault();$('f1').value='';setPhoto(1,null)};$('chg1').onclick=()=>$('f1').click();
-$('zin').onclick=()=>{zoom=Math.min(4,zoom*1.4);$('refbox').style.setProperty('--z',zoom)};$('zout').onclick=()=>{zoom=Math.max(1,zoom/1.4);$('refbox').style.setProperty('--z',zoom)};
-try{st.kimg=localStorage.getItem('pac-kimg')||null}catch(e){}showK();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('clr1').onclick=e=>{e.preventDefault();$('f1').value='';setPhoto(1,null)};
+const ERR={not_granted:'No se dio permiso para que Claude lea la foto. Puedes escribir las notas en «Otras formas».',rate_limited:'Demasiadas lecturas seguidas. Espera un momento y vuelve a intentarlo.',image_rejected:'Esa imagen no se pudo usar (formato o tamaño). Prueba con otra foto en JPG o PNG.',invalid_json:'No pude interpretar la lectura. Prueba otra vez o con una foto más nítida.',refused:'No se pudo leer esa imagen. Prueba con otra foto.',session_expired:'Tu sesión de Claude caducó: vuelve a iniciar sesión.'};
+const errMsg=e=>(e&&e.msg)||ERR[e&&e.code]||'No se pudo leer la foto. Intenta de nuevo.';
+const KS_RULE='La armadura es un número entero: positivo = cantidad de sostenidos, negativo = cantidad de bemoles, 0 = ninguna.';
+$('read1').onclick=async()=>{const b=$('read1');b.disabled=true;status('Leyendo la partitura en el teléfono…');
+ let center;try{center=await cropCenter(st.img1)}catch(e){center=st.img1}const imgs=[center];if(st.ks===null&&st.img2&&maxImgs>1)imgs.push(st.img2);
+ const p=`Eres un copista musical muy cuidadoso. ${imgs.length>1?'La primera imagen es una foto de una partitura; la segunda, un primer plano de su clave y armadura.':'La imagen es una foto de una partitura.'}
+Tu tarea NO es adivinar la música: es ubicar cada cabeza de nota en el pentagrama.
+REGLA PRINCIPAL: manda solo el centro de la foto. Transcribe ÚNICAMENTE el pentagrama que pasa por el centro vertical de la imagen (o el más cercano al centro). Omite cualquier otro pentagrama, aunque esté completo, y todo lo que salga cortado en los bordes. Ignora las barras rítmicas o plicas sin cabeza de nota, los silencios y las cifras de tablatura.
+${st.ks!==null?`Según la foto de la llave que ya tomó el usuario, el pentagrama está en clave de ${st.clef}; úsala si en esta foto no se ve la clave.`:''}
+Para cada nota (todas las voces, todos los pentagramas del sistema, compás por compás, de izquierda a derecha) indica:
+- "clave": la clave del pentagrama donde está ("sol" o "fa").
+- "paso": su posición vertical contada desde la línea de abajo del pentagrama: 0 = 1.ª línea (la de abajo), 1 = 1.er espacio, 2 = 2.ª línea, 3 = 2.º espacio, 4 = 3.ª línea, 5 = 3.er espacio, 6 = 4.ª línea, 7 = 4.º espacio, 8 = 5.ª línea (la de arriba). Debajo: -1 = espacio bajo la 1.ª línea, -2 = 1.ª línea adicional inferior, -3 = espacio bajo ella, -4 = 2.ª línea adicional inferior. Encima: 9 = espacio sobre la 5.ª línea, 10 = 1.ª línea adicional superior, 11, 12 = 2.ª línea adicional superior.
+- "alteracion": SOLO la alteración escrita justo delante de esa nota ("#", "b", "n" para becuadro, "x", "bb"), o "" si no tiene. No apliques la armadura.
+- "nombre": la nota que crees que es, en notación inglesa con octava (C4 = Do central), ya con armadura y alteraciones.
+Referencias: en clave de sol el paso 0 es E4, el paso 4 es B4, el paso 8 es F5 y el paso -2 es C4. En clave de fa el paso 0 es G2, el paso 4 es D3, el paso 8 es A3 y el paso 10 es C4.
+Antes de responder, revisa cada nota otra vez contando las líneas desde abajo. Una cabeza atravesada por una línea adicional está SOBRE esa línea; una cabeza entre dos líneas está en el espacio. Las notas de un acorde apiladas en espacios seguidos están separadas por un paso de 2.
+Indica también la armadura que se VE al inicio del pentagrama (${KS_RULE}) o null si la foto no muestra el inicio, y el cifrado escrito encima si lo hay.
+Responde SOLO con JSON:
+{"clave":"sol","armadura":0,"pentagramas_ignorados":0,"compases":[{"cifrado":["Am"],"notas":[{"clave":"sol","paso":-2,"alteracion":"","nombre":"C4"}]}],"legible":true,"aviso":""}
+Máximo 64 compases. Si la foto no se lee bien, pon "legible":false y explica en "aviso" en español qué falta.`;
+ try{const r=await sample.json(p,{images:imgs,modelTier:'complex'});
+  if(!r||!Array.isArray(r.compases))throw{code:'invalid_json'};
+  let note='';
+  const seen=Number.isInteger(r.armadura)&&Math.abs(r.armadura)<=7?r.armadura:null;
+  if(seen!==null&&seen!==st.ks){if(st.ks!==null)note=`La foto muestra ${C.ksName(seen)}, distinta de la llave guardada (${C.ksName(st.ks)}): usé la de la foto. `;st.ks=seen;fillKs();save()}
+  if(r.clave==='sol'||r.clave==='fa'){st.clef=r.clave;$('clef').value=st.clef;fillKs()}
+  const {groups,written,doubts}=readMeasures(r.compases,st.ks===null?0:st.ks,r.clave==='fa'?'fa':'sol');
+  if(!groups.length){status(r.aviso?String(r.aviso):'No encontré notas en la foto. Prueba con una foto más cercana y derecha.');return}
+  $('txt').value=groups.map(g=>g.map(tok).join(' ')).join(' | ');
+  st.lastRead={groups,doubts};
+  const mism=written.map((w,i)=>({w,i})).filter(x=>x.w&&!sameChord(x.w,groups[x.i]));
+  const ign=+r.pentagramas_ignorados||0;status(note+(ign?`Ignoré ${ign} pentagrama${ign>1?'s':''} cortado${ign>1?'s':''}. `:'')+`Leídos ${groups.length} compases. Compara el pentagrama leído con tu foto antes de seguir.`+(doubts?` ${doubts} nota${doubts>1?'s':''} dudosa${doubts>1?'s':''}: revísalas.`:'')+(mism.length?` En ${mism.length} compás${mism.length>1?'es':''} el cifrado escrito no coincide con las notas.`:'')+(r.legible===false&&r.aviso?' Aviso: '+String(r.aviso):''));
+  analyse(groups,written);showRead();
+ }catch(e){status(errMsg(e))}finally{updBtns()}};
+// keep only the central band of the photo (60% of its height): the center rules
+async function cropCenter(file){const bmp=await createImageBitmap(file,{imageOrientation:'from-image'});const W=bmp.width,H=bmp.height,top=Math.round(H*.2),h=Math.round(H*.6);
+ const sc=Math.min(1,2000/Math.max(W,h));const c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(h*sc);c.getContext('2d').drawImage(bmp,0,top,W,h,0,0,c.width,c.height);
+ return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('crop')),'image/jpeg',.9))}
+function readMeasures(ms,ks,clef0){const groups=[],written=[];let doubts=0;
+ for(const m of ms){const mem={};const ns=[];
+  for(const x of (Array.isArray(m.notas)?m.notas:[])){
+   let n=null;
+   if(x&&typeof x==='object'&&Number.isFinite(+x.paso)){
+    const bd=(x.clave||clef0)==='fa'?18:30,d=bd+Math.round(+x.paso),L=((d%7)+7)%7,o=Math.floor(d/7),k=L+'_'+o;
+    const acc={'#':1,'♯':1,'x':2,'##':2,'b':-1,'♭':-1,'bb':-2,'n':0,'♮':0}[String(x.alteracion||'').trim()];
+    let a;if(acc!==undefined){a=acc;mem[k]=a}else a=mem[k]!==undefined?mem[k]:ksAlter(L,ks);
+    n={L,a,o,w:1};
+    if(x.nombre){const q=C.parseText(String(x.nombre)).chords[0];const g=q&&q[0];if(g&&C.pcOf(g.L,g.a)!==C.pcOf(L,a)){doubts++;n.doubt=String(x.nombre)}}
+   }else if(typeof x==='string'||(x&&x.nombre)){const q=C.parseText(String(typeof x==='string'?x:x.nombre)).chords[0];n=q&&q[0]}
+   if(n)ns.push(n)}
+  if(!ns.length)continue;groups.push(ns);written.push(Array.isArray(m.cifrado)?m.cifrado.map(String).join(' '):'')}
+ return{groups,written,doubts}}
+function sameChord(w,ns){const sym=String(w).trim().split(/\s+/)[0];const mm=sym.match(/^([A-Ga-g])([#b]?)(.*)$/);if(!mm)return true;
+ const id=C.identify(ns);if(id.single)return true;const rp=C.pcOf('CDEFGAB'.indexOf(mm[1].toUpperCase()),mm[2]==='#'?1:mm[2]==='b'?-1:0);
+ const minorW=/^m(?!aj)/.test(mm[3]);return rp===C.pcOf(id.root.L,id.root.a)&&minorW===C.isMinorQ(id.s)}
+function showRead(){const R=st.lastRead;if(!R){$('readv').innerHTML='';return}
+ $('readv').innerHTML=`<p class="hint" style="margin:0 0 6px">Así leí tu foto (las notas dudosas en naranja). Toca un acorde para corregirlo en el pentagrama digital.</p><div class="prog">${R.groups.map((g,i)=>`<div class="staffbox" style="flex:none;width:150px">${staffSVG(g,{clef:avg(g)<57?'F':'G',w:200})}<div style="text-align:center;font-size:13px;padding-bottom:4px;color:#2f3439">${i+1}. ${esc(g.map(n=>N(n)+(n.doubt?'?':'')).join(' '))}</div></div>`).join('')}</div>`}
+$('read2').onclick=async()=>{const b=$('read2');b.disabled=true;status('Leyendo la clave y la armadura…');
+ const p=`La imagen es un primer plano del inicio de un pentagrama. Identifica la clave y la armadura (sostenidos o bemoles junto a la clave). ${KS_RULE}
+Responde SOLO con JSON: {"clave":"sol","armadura":0,"compas":"4/4"}. "clave" es "sol", "fa", "do" u "otra"; "compas" es la indicación de compás si se ve, o null.`;
+ try{const r=await sample.json(p,{images:[st.img2],modelTier:'default'});
+  if(!r||!Number.isInteger(r.armadura)||Math.abs(r.armadura)>7)throw{code:'invalid_json'};
+  st.ks=r.armadura;if(r.clave==='sol'||r.clave==='fa')st.clef=r.clave;fillKs();
+  status(`Clave de ${r.clave||'?'}, ${C.ksName(st.ks)}: ${N(C.KMAJ[st.ks+7])} mayor o ${N(C.KMIN[st.ks+7])} menor.`+(r.compas?` Compás ${String(r.compas)}.`:''));
+  computeKeys();if(st.chords.length)render();drawIstaff();save()}catch(e){status(errMsg(e))}finally{updBtns()}};
+// lectura local: mismas llamadas que el artifact, sin Claude
+sample={json:async(p,o)=>{const img=o.images[0];
+  if(/primer plano/.test(p)){const r=await OMR.readKey(img,st.clef);if(!Number.isInteger(r.armadura))throw{code:'omr',msg:'No pude ver la armadura. Acerca la cámara a la clave y sus ♯ o ♭, o elígela abajo.'};return r}
+  return await OMR.readStaff(img,st.clef)}};maxImgs=1;updBtns();
+// el pentagrama leído se corrige en el pentagrama digital
+st.editIdx=null;const addOrig=$('addst').onclick;
+function editRead(i,auto){const prev=auto?$('status').textContent+' ':'';const R=st.lastRead;if(!R||!R.groups[i])return;st.editIdx=i;st.staff=R.groups[i].map(n=>({L:n.L,a:n.a,o:n.o,w:1}));
+ $('more').open=true;setTab('staff');drawIstaff();$('addst').textContent='Guardar acorde '+(i+1);
+ document.querySelectorAll('#readv .staffbox').forEach((b,k)=>b.classList.toggle('on',k===i));
+ status(prev+'Acorde '+(i+1)+' en el pentagrama digital: toca una línea o un espacio para poner o quitar notas y luego «Guardar acorde '+(i+1)+'».');try{$('p-staff').scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+$('readv').addEventListener('click',e=>{const b=e.target.closest('.staffbox');if(!b)return;const i=[...document.querySelectorAll('#readv .staffbox')].indexOf(b);editRead(i)});
+$('addst').onclick=()=>{if(st.editIdx===null)return addOrig();const i=st.editIdx;if(!st.staff.length){status('Marca al menos una nota.');return}
+ const g=st.staff.slice().sort((a,b)=>C.midiOf(a)-C.midiOf(b));st.lastRead.groups[i]=g;const parts=$('txt').value.split('|');parts[i]=' '+g.map(tok).join(' ')+' ';$('txt').value=parts.join('|').trim();
+ st.editIdx=null;st.staff=[];drawIstaff();$('addst').textContent='Añadir acorde';showRead();runText();save();status('Acorde '+(i+1)+' corregido.')};
+const showRead0=showRead;showRead=function(){showRead0();const R=st.lastRead;if(R&&R.groups.length&&st.editIdx===null)editRead(0,true)};
 
 
 // ---------- 3. buscador de acordes (sin Claude)
@@ -873,6 +1160,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#lat,[data-inst]'))se
 draw();
 })();
 
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 // ---------- init
 let sv={};try{sv=JSON.parse(localStorage.getItem('pac-v2')||'{}')}catch(e){}
 st.lat=sv.lat!==false;st.inst=sv.inst||'gtr';st.bpm=sv.bpm||90;st.ks=Number.isInteger(sv.ks)?sv.ks:null;st.clef=sv.clef||'sol';
