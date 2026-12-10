@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bases de escalas</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: claro y de taller, como el cuaderno de un profesor de cuerdas.
+   IDEA: la tabla de mástil de un método de armonía, impresa a gran tamaño.
+   PICTURE: el diapasón de palisandro con las notas de la escala; la tónica en bermellón.
+   COLOUR and TYPE: blanco, palisandro, bermellón para la tónica, verde azulado para el acorde; Alegreya.
+   LAYOUT: controles arriba, mástil grande, fórmula, acordes y diagramas en los cuatro instrumentos. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1b1513,#f2ece8);--mute:light-dark(#6b605b,#a99d97);--line:light-dark(#e6e0dc,#332a28);--wood:#4a2b1f;--wood2:#3a2017;--fret:#cfc8bd;--str:#e8dccb;--root:#d9391f;--tone:#0f7b74;--chip:light-dark(#f4f0ed,#221b1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Alegreya,Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h2{font:700 26px/1.15 Alegreya,Georgia,serif;margin:0 0 12px}
+.sub{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.lab{font-weight:700;margin-inline-end:4px;min-width:84px}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--wood);color:#fff;border-color:var(--wood)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--root);outline-offset:2px}
+.keys button{min-width:56px;padding:0 8px}
+.board{background:var(--wood2);border-radius:12px;padding:12px 8px 6px;overflow-x:auto}
+.board svg{display:block;width:100%;min-width:680px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:16px;color:var(--mute);font-size:14px;margin:8px 0 0}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-inline-end:6px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 32px}
+.notes{display:flex;flex-wrap:wrap;gap:6px}
+.n{border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-align:center;min-width:58px}
+.n b{display:block;font-size:20px}.n small{color:var(--mute)}
+.n.r{border-color:var(--root)}.n.r b{color:var(--root)}
+.formula{font-size:20px;letter-spacing:.02em}
+.chords{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.chords button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;min-height:64px;line-height:1.2}
+.chords small{color:var(--mute);font-size:13px}
+.chords button[aria-pressed=true] small{color:#eadbd2}
+.diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
+.card h3{margin:0;font-size:18px}.card p{margin:2px 0 8px;color:var(--mute);font-size:14px}
+.card svg{width:100%;max-width:220px;height:auto}
+.card button{min-height:40px;font-size:15px}
+.note{color:var(--mute);font-size:14px}
+ul.sup{margin:0;padding-inline-start:20px;max-width:80ch}ul.sup li{margin:0 0 6px}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+@media(max-width:600px){.chords{grid-template-columns:repeat(4,minmax(0,1fr))}.lab{min-width:100%}}
+@media(prefers-reduced-motion:no-preference){.board circle{transition:fill .2s}}
+</style>
+</head>
+<body><p style="margin:0;padding:10px 16px;font:15px system-ui;background:#2a2e32"><a href="./" style="color:#f07a35">‹ Volver a Del pentagrama al acorde</a></p>
+<header class="band"><div class="wrap">
+  <h1>Bases de escalas</h1>
+  <p class="sub">Elige tónica, escala e instrumento. El mástil muestra las notas de la escala; toca un acorde diatónico para ver sus notas en el mástil y su diagrama en guitarra, charango, tiple y cuatro.</p>
+  <div class="row keys" id="keys" role="group" aria-label="Tónica"><span class="lab">Tónica</span></div>
+  <div class="row"><span class="lab">Escala</span><select id="scale" aria-label="Escala"></select></div>
+  <div class="row" id="insts" role="group" aria-label="Instrumento"><span class="lab">Instrumento</span></div>
+  <div class="row" role="group" aria-label="Opciones"><span class="lab">Ver</span>
+    <button id="tNames" aria-pressed="true">Do Re Mi</button><button id="tAmer" aria-pressed="false">C D E</button>
+    <button id="tDeg" aria-pressed="false">Grados en el mástil</button></div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="board" id="board" aria-label="Mástil"></div>
+  <div class="legend"><span><i class="dot" style="background:var(--root)"></i>Tónica</span><span><i class="dot" style="background:#fff;border:1px solid #999"></i>Nota de la escala</span><span><i class="dot" style="background:var(--tone)"></i>Nota del acorde elegido</span><span id="tuning"></span></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap facts">
+  <div><h2 id="sTitle"></h2><div class="notes" id="notes"></div></div>
+  <div><h2>Fórmula</h2>
+    <p class="formula" id="steps"></p><p class="formula" id="degs"></p>
+    <p class="note">T = tono, S = semitono, T½ = tono y medio. Los grados se comparan con la escala mayor.</p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Acordes diatónicos</h2>
+  <p class="note" style="margin-top:-6px">Tríadas</p><div class="chords" id="tri"></div>
+  <p class="note">Cuatríadas (con séptima)</p><div class="chords" id="tet"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 id="cTitle">Diagramas</h2>
+  <p class="note" id="cNotes"></p>
+  <div class="diag" id="diag"></div>
+  <p class="note">Las posiciones se generan por cálculo (todas las notas del acorde, máximo 4 dedos, abertura de 4 trastes). La quinta justa puede omitirse en las cuatríadas. Usa “Otra posición” para recorrer el mástil.</p>
+</div></section>
+
+<hr>
+<section class="band"><div class="wrap">
+  <h2>Supuestos de esta versión</h2>
+  <ul class="sup">
+    <li><b>Guitarra:</b> Mi La Re Sol Si Mi (6ª a 1ª).</li>
+    <li><b>Charango:</b> afinación boliviana estándar Sol Do Mi La Mi (5º a 1º orden); el 3º orden lleva Mi en octava.</li>
+    <li><b>Tiple:</b> tiple colombiano, Re Sol Si Mi (4º a 1º orden), como las cuatro primeras de la guitarra. Los órdenes llevan octavas, pero las notas son las mismas.</li>
+    <li><b>Cuatro venezolano:</b> La Re Fa♯ Si (4ª a 1ª), afinación reentrante.</li>
+    <li><b>Menor melódica:</b> forma ascendente (la usada en jazz y armonía moderna). En la tradición clásica, al bajar se toca la menor natural.</li>
+    <li><b>Ortografía:</b> cada grado usa una letra distinta; entre las dos grafías posibles (p. ej. Fa♯ o Sol♭) se elige la que lleva menos alteraciones.</li>
+  </ul>
+</div></section>
+
+<script>
+{
+const LET=['C','D','E','F','G','A','B'],LAT=['Do','Re','Mi','Fa','Sol','La','Si'],LPC=[0,2,4,5,7,9,11];
+const ACC={'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+const MAJ=[0,2,4,5,7,9,11];
+const SCALES=[
+ ['Escalas principales',[['mayor','Mayor (jónica)',[0,2,4,5,7,9,11]],['menor','Menor natural (eólica)',[0,2,3,5,7,8,10]],['armonica','Menor armónica',[0,2,3,5,7,8,11]],['melodica','Menor melódica',[0,2,3,5,7,9,11]]]],
+ ['Modos griegos',[['dorico','Dórico',[0,2,3,5,7,9,10]],['frigio','Frigio',[0,1,3,5,7,8,10]],['lidio','Lidio',[0,2,4,6,7,9,11]],['mixolidio','Mixolidio',[0,2,4,5,7,9,10]],['locrio','Locrio',[0,1,3,5,6,8,10]]]],
+ ['Modos de las menores',[['frigiodom','Frigio dominante (5º de la armónica)',[0,1,4,5,7,8,10]],['lidiob7','Lidio ♭7 (4º de la melódica)',[0,2,4,6,7,9,10]],['alterada','Alterada (7º de la melódica)',[0,1,3,4,6,8,10]]]]];
+const SC={};SCALES.forEach(g=>g[1].forEach(s=>SC[s[0]]={name:s[1],f:s[2]}));
+const INST=[
+ {id:'guitarra',name:'Guitarra',mute:true,s:[[4,'6ª'],[9,'5ª'],[2,'4ª'],[7,'3ª'],[11,'2ª'],[4,'1ª']]},
+ {id:'charango',name:'Charango',mute:false,s:[[7,'5º'],[0,'4º'],[4,'3º'],[9,'2º'],[4,'1º']]},
+ {id:'tiple',name:'Tiple',mute:false,s:[[2,'4º'],[7,'3º'],[11,'2º'],[4,'1º']]},
+ {id:'cuatro',name:'Cuatro',mute:false,s:[[9,'4ª'],[2,'3ª'],[6,'2ª'],[11,'1ª']]}];
+const KEYS=[[0,0],[1,-1],[1,0],[2,-1],[2,0],[3,0],[3,1],[4,0],[5,-1],[5,0],[6,-1],[6,0]]; // letter, acc (shown on buttons)
+const TRI={'4,7':['',''],'3,7':['m',''],'3,6':['°','°'],'4,8':['+','+'],'4,6':['(♭5)','']};
+const TET={'4,7,11':'maj7','4,7,10':'7','3,7,10':'m7','3,6,10':'m7(♭5)','3,6,9':'°7','3,7,11':'m(maj7)','4,8,11':'maj7(♯5)','4,6,10':'7(♭5)','4,8,10':'7(♯5)','4,6,11':'maj7(♭5)'};
+const TR7={'m7(♭5)':'ø7','°7':'°7','maj7(♯5)':'+maj7','m(maj7)':'(maj7)','m7':'7'};
+const ROM=['I','II','III','IV','V','VI','VII'];
+let st={k:0,sc:'mayor',inst:'guitarra',lat:true,deg:false,ch:null,alt:{}};
+try{Object.assign(st,JSON.parse(localStorage.getItem('bases-escalas')||'{}'));st.ch=null;st.alt={}}catch(e){}
+const save=()=>{try{localStorage.setItem('bases-escalas',JSON.stringify({k:st.k,sc:st.sc,inst:st.inst,lat:st.lat,deg:st.deg}))}catch(e){}};
+const pcOf=n=>((LPC[n.l]+n.a)%12+12)%12;
+const nm=n=>(st.lat?LAT:LET)[n.l]+ACC[n.a];
+const $=id=>document.getElementById(id);
+
+function spell(root,f){return f.map((x,i)=>{const l=(root.l+i)%7,t=(pcOf(root)+x)%12;return{l,a:((t-LPC[l]+18)%12)-6}})}
+function bestScale(pc,f){
+  let best=null;
+  for(let l=0;l<7;l++){const a=((pc-LPC[l]+18)%12)-6;if(Math.abs(a)>1)continue;
+    const s=spell({l,a},f),cost=s.reduce((c,n)=>c+Math.abs(n.a)+(Math.abs(n.a)>1?4:0),Math.abs(a)*.5);
+    if(!best||cost<best.cost||(cost===best.cost&&a>best.a))best={s,cost,a}}
+  return best.s}
+function chordsOf(s,f,n){
+  return s.map((r,i)=>{const idx=[0,2,4,6].slice(0,n).map(k=>(i+k)%7),iv=idx.map(j=>((f[j]-f[i])%12+12)%12);
+    const key=iv.slice(1).join(','),q=n===3?TRI[key]:[TET[key]];
+    const sym=q?q[0]:'('+key+')',minor=iv[1]===3,d=f[i]-MAJ[i],pre=d<0?'♭':d>0?'♯':'';
+    let rn=pre+(minor?ROM[i].toLowerCase():ROM[i]);
+    if(n===3)rn+=(q&&q[1])||''; else rn+=TR7[sym]||sym;
+    return{i,root:r,notes:idx.map(j=>s[j]),iv,sym,rn,name:nm(r)+sym}})}
+
+function voicings(inst,pcs,rootPc,req){
+  const res=new Map(),S=inst.s.length;
+  for(let p=1;p<=9;p++){
+    const cand=inst.s.map(([o])=>{const c=[];if(inst.mute)c.push(-1);if(pcs.includes(o%12))c.push(0);
+      for(let f=p;f<=p+3;f++)if(pcs.includes((o+f)%12))c.push(f);return c});
+    const cur=[];
+    (function rec(i){
+      if(i===S){
+        let m=0;while(m<S&&cur[m]<0)m++;
+        if(cur.slice(m).some(x=>x<0)||m>2||S-m<4&&inst.mute)return;
+        const sound=cur.map((f,j)=>f<0?null:(inst.s[j][0]+f)%12);
+        if(!req.every(x=>sound.includes(x)))return;
+        const fr=cur.filter(x=>x>0);if(!fr.length&&p>1)return;
+        const mn=Math.min(...fr,99),mx=Math.max(...fr,0);if(fr.length&&mx-mn>3)return;
+        const atMin=fr.filter(x=>x===mn).length,fing=atMin>1?1+fr.filter(x=>x>mn).length:fr.length;
+        if(fing>4)return;
+        let sc=mx*2+fing*.6+m*1.2+(mx-mn)*.5-cur.filter(x=>x===0).length*.4;
+        if(inst.mute&&sound[m]!==rootPc)sc+=8;
+        const k=cur.join(',');if(!res.has(k))res.set(k,{f:cur.slice(),sc});return}
+      for(const c of cand[i]){cur[i]=c;rec(i+1)}})(0)}
+  return [...res.values()].sort((a,b)=>a.sc-b.sc).slice(0,8)}
+
+function boardSVG(inst,scale,f,chord){
+  const S=inst.s.length,F=12,W=1000,L=56,R=12,top=22,gap=30,H=top+gap*(S-1)+34,fw=(W-L-R)/(F+.6),x0=L+fw*.6;
+  const xf=k=>x0+fw*k, xc=k=>k===0?L+fw*.3:x0+fw*(k-.5);
+  const spc=scale.map(pcOf),cpc=chord?chord.notes.map(pcOf):[];
+  let g=`<rect x="${x0}" y="${top-12}" width="${W-R-x0}" height="${gap*(S-1)+24}" fill="var(--wood)" rx="3"/>`;
+  [3,5,7,9].forEach(k=>g+=`<circle cx="${xc(k)}" cy="${top+gap*(S-1)/2}" r="6" fill="#8a6a55"/>`);
+  g+=`<circle cx="${xc(12)}" cy="${top+gap*(S-1)/2-gap*.7}" r="6" fill="#8a6a55"/><circle cx="${xc(12)}" cy="${top+gap*(S-1)/2+gap*.7}" r="6" fill="#8a6a55"/>`;
+  for(let k=0;k<=F;k++)g+=`<line x1="${xf(k)}" x2="${xf(k)}" y1="${top-12}" y2="${top+gap*(S-1)+12}" stroke="${k?'var(--fret)':'#f3ede4'}" stroke-width="${k?2:6}"/>`;
+  for(let k=1;k<=F;k++)g+=`<text x="${xc(k)}" y="${H-6}" fill="#cbb9ab" font-size="13" text-anchor="middle">${k}</text>`;
+  const rows=inst.s.map((s,i)=>[s,i]).reverse();
+  rows.forEach(([[o,lab]],j)=>{const y=top+gap*j;
+    g+=`<line x1="${x0}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--str)" stroke-width="${1+ (S-1-j)*.25}"/>`;
+    const on=scale.find(n=>pcOf(n)===o%12);
+    g+=`<text x="6" y="${y+5}" fill="#e9ddd2" font-size="14">${lab} ${on?'':''}</text>`;
+    for(let k=0;k<=F;k++){const pc=(o+k)%12,ix=spc.indexOf(pc);if(ix<0)continue;
+      const isR=ix===0,inC=cpc.includes(pc),dim=chord&&!inC;
+      const fill=isR?'var(--root)':inC?'var(--tone)':'#fff',tc=isR||inC?'#fff':'#1b1513';
+      const lbl=st.deg?degLabel(f,ix):nm(scale[ix]);
+      g+=`<g opacity="${dim?.35:1}"><circle cx="${xc(k)}" cy="${y}" r="13" fill="${fill}" stroke="#1b1513" stroke-width=".8"/><text x="${xc(k)}" y="${y+4.5}" font-size="${lbl.length>3?10:12}" font-weight="700" text-anchor="middle" fill="${tc}">${lbl}</text></g>`}});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mástil de ${inst.name}">${g}</svg>`}
+
+function degLabel(f,i){const d=f[i]-MAJ[i];return(d<0?'♭'.repeat(-d):'♯'.repeat(d))+(i+1)}
+
+function boxSVG(inst,v,chord){
+  const S=inst.s.length,W=180,H=210,L=28,R=18,T=46,fh=30,sw=(W-L-R)/(S-1);
+  const fr=v.f.filter(x=>x>0),mx=Math.max(0,...fr),base=mx<=4?1:Math.min(...fr);
+  const pcs=chord.notes.map(pcOf);
+  let g='';
+  for(let k=0;k<=5;k++)g+=`<line x1="${L}" x2="${W-R}" y1="${T+k*fh}" y2="${T+k*fh}" stroke="currentColor" stroke-width="${k===0&&base===1?5:1.2}"/>`;
+  for(let j=0;j<S;j++)g+=`<line x1="${L+j*sw}" x2="${L+j*sw}" y1="${T}" y2="${T+5*fh}" stroke="currentColor" stroke-width="1.2"/>`;
+  if(base>1)g+=`<text x="${L-8}" y="${T+fh/2+5}" font-size="14" text-anchor="end" fill="currentColor">${base}</text>`;
+  v.f.forEach((f,j)=>{const x=L+j*sw,o=inst.s[j][0];
+    if(f<0){g+=`<text x="${x}" y="${T-12}" font-size="15" text-anchor="middle" fill="currentColor">×</text>`;return}
+    const pc=(o+f)%12,ci=pcs.indexOf(pc),deg=['1','3','5','7'][ci],isR=ci===0;
+    if(f===0)g+=`<circle cx="${x}" cy="${T-16}" r="7" fill="none" stroke="${isR?'var(--root)':'currentColor'}" stroke-width="1.6"/>`;
+    else{const y=T+(f-base+.5)*fh;g+=`<circle cx="${x}" cy="${y}" r="11" fill="${isR?'var(--root)':'var(--tone)'}"/><text x="${x}" y="${y+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${deg}</text>`}
+    g+=`<text x="${x}" y="${H-6}" font-size="12" text-anchor="middle" fill="currentColor">${nm(chord.notes[ci])}</text>`});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de ${chord.name} en ${inst.name}">${g}</svg>`}
+
+function render(){
+  const sc=SC[st.sc],k=KEYS[st.k],pc=pcOf({l:k[0],a:k[1]}),scale=bestScale(pc,sc.f),inst=INST.find(i=>i.id===st.inst);
+  const tri=chordsOf(scale,sc.f,3),tet=chordsOf(scale,sc.f,4);
+  const all=[...tri,...tet],ch=st.ch?all.find(c=>c.rn+c.sym===st.ch.id&&c.notes.length===st.ch.n):null;
+  document.querySelectorAll('#keys button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===st.k);const kk=KEYS[i];b.textContent=(st.lat?LAT:LET)[kk[0]]+ACC[kk[1]]});
+  document.querySelectorAll('#insts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===st.inst));
+  $('tNames').setAttribute('aria-pressed',st.lat);$('tAmer').setAttribute('aria-pressed',!st.lat);$('tDeg').setAttribute('aria-pressed',st.deg);
+  $('scale').value=st.sc;
+  $('board').innerHTML=boardSVG(inst,scale,sc.f,ch);
+  $('tuning').textContent='Afinación: '+inst.s.map(s=>nm(bestScale(s[0],MAJ)[0])).join(' · ');
+  $('sTitle').textContent=nm(scale[0])+' '+sc.name.replace(/ \(.*\)/,'').toLowerCase();
+  $('notes').innerHTML=scale.map((n,i)=>`<div class="n${i?'':' r'}"><b>${nm(n)}</b><small>${degLabel(sc.f,i)}</small></div>`).join('');
+  $('steps').textContent=sc.f.map((x,i)=>{const d=(i<6?sc.f[i+1]:12)-x;return d===1?'S':d===2?'T':'T½'}).join(' – ');
+  $('degs').textContent=sc.f.map((x,i)=>degLabel(sc.f,i)).join('  ');
+  const btn=c=>`<button data-id="${c.rn+c.sym}" data-n="${c.notes.length}" aria-pressed="${!!ch&&ch===c}"><b>${c.name}</b><small>${c.rn}</small></button>`;
+  $('tri').innerHTML=tri.map(btn).join('');$('tet').innerHTML=tet.map(btn).join('');
+  const c=ch||tri[0];
+  $('cTitle').textContent='Diagramas de '+c.name+(ch?'':' (tónica)');
+  $('cNotes').textContent='Notas: '+c.notes.map(nm).join(' – ')+'  ·  grados del acorde: '+['1','3','5','7'].slice(0,c.notes.length).join(' ');
+  const pcs=c.notes.map(pcOf),req=pcs.filter((p,i)=>!(i===2&&c.iv[2]===7&&pcs.length===4));
+  $('diag').innerHTML=INST.map(I=>{const vs=voicings(I,pcs,pcs[0],req),a=(st.alt[I.id]||0)%Math.max(vs.length,1);
+    return `<div class="card"><h3>${I.name}</h3><p>${vs.length?`Posición ${a+1} de ${vs.length}`:'Sin posición cómoda'}</p>${vs.length?boxSVG(I,vs[a],c):''}<br><button data-alt="${I.id}" ${vs.length>1?'':'disabled'}>Otra posición</button></div>`}).join('')}
+
+$('keys').insertAdjacentHTML('beforeend',KEYS.map((k,i)=>`<button data-k="${i}"></button>`).join(''));
+$('insts').insertAdjacentHTML('beforeend',INST.map(i=>`<button data-id="${i.id}">${i.name}</button>`).join(''));
+$('scale').innerHTML=SCALES.map(g=>`<optgroup label="${g[0]}">${g[1].map(s=>`<option value="${s[0]}">${s[1]}</option>`).join('')}</optgroup>`).join('');
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.k=+b.dataset.k;st.ch=null;st.alt={};save();render()};
+$('insts').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.inst=b.dataset.id;save();render()};
+$('scale').onchange=e=>{st.sc=e.target.value;st.ch=null;st.alt={};save();render()};
+$('tNames').onclick=()=>{st.lat=true;save();render()};$('tAmer').onclick=()=>{st.lat=false;save();render()};
+$('tDeg').onclick=()=>{st.deg=!st.deg;save();render()};
+const pick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,n=+b.dataset.n;
+  st.ch=st.ch&&st.ch.id===id&&st.ch.n===n?null:{id,n};st.alt={};render()};
+$('tri').onclick=pick;$('tet').onclick=pick;
+$('diag').onclick=e=>{const b=e.target.closest('button[data-alt]');if(!b)return;st.alt[b.dataset.alt]=(st.alt[b.dataset.alt]||0)+1;render()};
+if(!SC[st.sc])st.sc='mayor';
+render();
+}
+</script>
+</body>
+</html>
