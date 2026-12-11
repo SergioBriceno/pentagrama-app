@@ -137,6 +137,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqsave label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .mqsave input{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
 .mqsave input[type=number]{width:84px}
+.mqfile button{flex:1 1 150px}
 #mqlist{display:grid;gap:6px}
 .mqitem{display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:12px;padding:6px 6px 6px 12px}
 .mqitem.on{outline:3px solid var(--acc)}
@@ -175,11 +176,18 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
   <button class="pri" id="mqput">Poner</button>
  </div>
  <div class="mqsave">
+  <label style="flex:1 1 100%">Tema <input id="mqtema" type="text" list="mqtemas" placeholder="Ej.: Preludio" autocomplete="off"></label><datalist id="mqtemas"></datalist>
   <label>Compás <input id="mqnum" type="number" min="1" inputmode="numeric"></label>
-  <label style="flex:1 1 160px">Nombre <input id="mqlabel" type="text" placeholder="Ej.: Intro, Coro, A1" autocomplete="off"></label>
+  <label style="flex:1 1 160px">Nombre del acorde <input id="mqlabel" type="text" placeholder="Ej.: Intro, Coro, A1" autocomplete="off"></label>
   <button class="pri" id="mqsave">Guardar acorde</button>
  </div>
  <div id="mqlist"></div>
+ <div class="mqbar mqfile">
+  <button class="pri" id="mqexp">Exportar tema (.gp5)</button>
+  <button id="mqimp">Abrir .gp5</button>
+  <input id="mqfile" type="file" hidden>
+ </div>
+ <p class="hint" style="margin:0">El archivo .gp5 se abre en Guitar Pro (un compás por número, con el nombre de cada acorde) y también aquí, con «Abrir .gp5», para recuperar el tema completo.</p>
 </section>
 
   <div hidden>  <div class="steps">
@@ -1220,12 +1228,63 @@ document.addEventListener('click',e=>{if(e.target.closest('#lat,[data-inst]'))se
 window.BUSC={parse,mk,BYS};draw();
 })();
 
+// ---------- GP5 (Guitar Pro 5.10): escribir y leer los acordes de un tema
+const GP5=(()=>{
+const B64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const BL={B1:B64('AAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAABkAAAAAAAAAAAAAAAAAAAAAAAA0gAAACkBAAAKAAAACgAAAA8AAAAKAAAAZAAAAP8BCAAAAAcldGl0bGUlCwAAAAolc3VidGl0bGUlCQAAAAglYXJ0aXN0JQgAAAAHJWFsYnVtJREAAAAQV29yZHMgYnkgJXdvcmRzJREAAAAQTXVzaWMgYnkgJW11c2ljJR4AAAAdV29yZHMgJiBNdXNpYyBieSAlV09SRFNNVVNJQyUWAAAAFUNvcHlyaWdodCAlY29weXJpZ2h0JTYAAAA1QWxsIFJpZ2h0cyBSZXNlcnZlZCAtIEludGVybmF0aW9uYWwgQ29weXJpZ2h0IFNlY3VyZWQNAAAADFBhZ2UgJU4lLyVQJQkAAAAITW9kZXJhdGU='),B2:B64('GQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAA/////w0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAA/////w0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAA/////w0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAA/////w0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAAGQAAAA0IAAAAAAAA//////////////////////////////////////////////////8AAAAA'),B3:B64('AAgIR3VpdGFycmEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAABAAAAAOwAAADcAAAAyAAAALQAAACgAAAAAAAAAAQAAAAEAAAACAAAAGAAAAAAAAAD/AAAAQwAAAAAAAAAAAAAAAGQAAAAAAAAAAAAAAAAAAAD/////////////////////AAAAAAEAAAAAAQAAAAAA')};
+const CP={0x20AC:0x80,0x201A:0x82,0x192:0x83,0x201E:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2C6:0x88,0x2030:0x89,0x160:0x8A,0x2039:0x8B,0x152:0x8C,0x17D:0x8E,0x2018:0x91,0x2019:0x92,0x201C:0x93,0x201D:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2DC:0x98,0x2122:0x99,0x161:0x9A,0x203A:0x9B,0x153:0x9C,0x17E:0x9E,0x178:0x9F};
+const CPR={};for(const k in CP)CPR[CP[k]]=+k;
+const enc=s=>{s=String(s||'').replace(/♭/g,'b').replace(/♯/g,'#').replace(/♮/g,'').replace(/Ø/g,'ø');const o=[];for(const ch of s){const c=ch.codePointAt(0);o.push(c<0x80||(c>=0xA0&&c<=0xFF)?c:(CP[c]||0x3F))}return o};
+const dec=a=>a.map(c=>String.fromCharCode(CPR[c]||c)).join('');
+function W(){const a=[];const w={a,
+ u8:v=>a.push(v&255),i8:v=>a.push(v&255),
+ i16:v=>{a.push(v&255,(v>>8)&255)},
+ i32:v=>{a.push(v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255)},
+ raw:b=>{for(const x of b)a.push(x)},
+ bss:(s,n)=>{const e=enc(s).slice(0,n);a.push(e.length);for(let i=0;i<n;i++)a.push(i<e.length?e[i]:0)},
+ ibs:s=>{const e=enc(s).slice(0,255);w.i32(e.length+1);a.push(e.length);w.raw(e)}};return w}
+// spec: {title, subtitle, artist, ks, tempo, notice:[str], measures:[{marker, beats:[{text, dur:1|2|4|8, notes:[[string,fret]]}]}]}
+function write(spec){const w=W();
+ w.bss('FICHIER GUITAR PRO v5.10',30);
+ [spec.title,spec.subtitle||'',spec.artist||'','','','','','',''].forEach(w.ibs);
+ const notice=[];for(const l of spec.notice||[])for(let i=0;i<Math.max(1,l.length);i+=250)notice.push(l.slice(i,i+250));
+ w.i32(notice.length);notice.forEach(w.ibs);
+ w.raw(BL.B1);w.i32(spec.tempo||80);w.u8(0);w.i8(spec.ks||0);w.i32(0);w.raw(BL.B2);
+ const M=spec.measures;w.i32(M.length);w.i32(1);
+ M.forEach((m,i)=>{let f=0;if(i===0)f|=0x03|0x40;if(m.marker)f|=0x20;
+  if(i>0)w.u8(0);w.u8(f);if(f&1)w.i8(4);if(f&2)w.i8(4);
+  if(f&0x20){w.ibs(m.marker);w.raw([240,122,53,0])}
+  if(f&0x40){w.i8(spec.ks||0);w.i8(0)}
+  if(f&0x03)w.raw([2,2,2,2]);
+  w.u8(0);w.u8(0)});
+ w.raw(BL.B3);
+ const dv={1:-2,2:-1,4:0,8:1,16:2};
+ for(const m of M){w.i32(m.beats.length);
+  for(const b of m.beats){const rest=!b.notes||!b.notes.length;let f=0;if(b.text)f|=4;if(rest)f|=0x40;w.i8(f);if(rest)w.u8(2);w.i8(dv[b.dur||1]);
+   if(b.text)w.ibs(b.text);
+   const ns=(b.notes||[]).slice().sort((x,y)=>x[0]-y[0]);let sf=0;for(const [s] of ns)sf|=1<<(7-s);w.u8(sf);
+   for(const [s,fr] of ns){w.u8(0x20);w.u8(1);w.i8(fr);w.u8(0)}
+   w.i16(0)}
+  w.i32(0);w.u8(0)}
+ return new Uint8Array(w.a)}
+// lectura rápida de la cabecera: título y notas (allí va el tema guardado por esta app)
+function readHead(buf){const d=new DataView(buf.buffer||buf,buf.byteOffset||0,buf.byteLength);let p=0;
+ const u8=()=>d.getUint8(p++),i32=()=>{const v=d.getInt32(p,true);p+=4;return v};
+ const bytes=n=>{const o=[];for(let i=0;i<n;i++)o.push(d.getUint8(p+i));p+=n;return o};
+ const bss=n=>{const l=u8();const s=dec(bytes(n).slice(0,l));return s};
+ const ibs=()=>{const n=i32();const l=u8();const s=dec(bytes(n-1).slice(0,l));return s};
+ const version=bss(30);if(!/GUITAR PRO v5/.test(version))return{version};
+ const info=[];for(let i=0;i<9;i++)info.push(ibs());const nn=i32(),notice=[];for(let i=0;i<nn;i++)notice.push(ibs());
+ return{version,title:info[0],subtitle:info[1],artist:info[2],notice}}
+return{write,readHead,enc};
+})();
+
 
 // ---------- maqueta: llave a mano, pentagrama grande, acordes guardados por compás
 const MQ=(()=>{
-let mq={ks:0,km:null,kacc:-1,notes:[],acc:'k',saved:[],edit:null};
+let mq={ks:0,km:null,kacc:-1,tema:'',notes:[],acc:'k',saved:[],edit:null};
 try{const s=JSON.parse(localStorage.getItem('pac-mq')||'null');if(s)mq={...mq,...s,notes:s.notes||[],edit:null}}catch(e){}
-const keep=()=>{try{localStorage.setItem('pac-mq',JSON.stringify({ks:mq.ks,km:mq.km,kacc:mq.kacc,notes:mq.notes,acc:mq.acc,saved:mq.saved}))}catch(e){}};
+const keep=()=>{try{localStorage.setItem('pac-mq',JSON.stringify({ks:mq.ks,km:mq.km,kacc:mq.kacc,tema:mq.tema,notes:mq.notes,acc:mq.acc,saved:mq.saved}))}catch(e){}};
 const SHP=[8,5,9,6,3,7,4],FLP=[4,7,3,6,2,5,1]; // pasos de la armadura en clave de sol
 const PMIN=-6,PMAX=14,VW=360,TOP=34,SP=20,VH=TOP*2+(PMAX-PMIN)*SP;
 const yOf=p=>TOP+(PMAX-p)*SP;
@@ -1238,6 +1297,9 @@ function deriveKs(){const m=mq.km;kStd=true;if(!m.length){mq.ks=0;return}
  const have=new Set(m.map(x=>LOf(x.p)));kStd=same&&want.every(L=>have.has(L));
  mq.ks=same?a*m.length:0}
 deriveKs();
+if(!mq.tema)mq.tema='Mi tema';mq.saved.forEach(x=>{if(!x.tema)x.tema=mq.tema});
+const cur=()=>mq.saved.map((s,i)=>({s,i})).filter(x=>x.s.tema===mq.tema);
+const temas=()=>[...new Set(mq.saved.map(x=>x.tema).concat(mq.tema))].filter(Boolean);
 const pasoOf=n=>n.L+7*n.o-30;
 function ksText(k){return k===0?'Sin alteraciones · Do mayor / La menor':`${Math.abs(k)} ${k>0?'♯':'♭'} · ${N(C.KMAJ[k+7])} mayor / ${N(C.KMIN[k+7])} menor`}
 function ksHtml(){if(kStd)return esc(ksText(mq.ks));
@@ -1277,11 +1339,11 @@ function nameLine(){const el=$('mqname');if(!mq.notes.length){el.innerHTML='<spa
 function drawAll(){$('mqks').innerHTML=ksHtml();$('mqkey').innerHTML=keyStaff();
  $('mqkacc').innerHTML=[[-1,'♭ bemol'],[1,'♯ sostenido']].map(([a,l])=>`<button class="chip" data-ka="${a}" aria-pressed="${mq.kacc===a}">${l}</button>`).join('');$('mqstaff').innerHTML=staff();
  $('mqacc').innerHTML=[['k','Según llave'],['0','♮'],['1','♯'],['-1','♭']].map(([a,l])=>`<button class="chip" data-a="${a}" aria-pressed="${String(mq.acc)===a}">${l}</button>`).join('');
- nameLine();list();if(!$('mqnum').value)$('mqnum').value=String(nextNum())}
-function nextNum(){return mq.saved.reduce((m,s)=>Math.max(m,+s.num||0),0)+1}
-function list(){const L=$('mqlist');if(!mq.saved.length){L.innerHTML='<p class="hint" style="margin:0">Aún no guardas acordes. Cada acorde guardado queda con su número de compás y su nombre.</p>';return}
- L.innerHTML='<h3 style="margin:4px 0">Acordes guardados</h3>'+mq.saved.map((s,i)=>{const id=C.identify(s.notes);return `<div class="mqitem${mq.edit===i?' on':''}"><button class="mqgo" data-i="${i}"><span class="mqn">${esc(s.num)}</span><b>${esc(CN(id))}</b>${s.label?' · '+esc(s.label):''}<small>${esc(id.desc||'')} · ${esc(s.notes.map(N).join(' '))}</small></button><button data-del="${i}" aria-label="Borrar">✕</button></div>`}).join('')}
-function results(sel){const groups=mq.saved.map(s=>s.notes),written=mq.saved.map(s=>'');let si=sel;
+ nameLine();list();if(document.activeElement!==$('mqtema'))$('mqtema').value=mq.tema;$('mqtemas').innerHTML=temas().map(t=>`<option value="${esc(t)}">`).join('');if(!$('mqnum').value)$('mqnum').value=String(nextNum())}
+function nextNum(){return cur().reduce((m,x)=>Math.max(m,+x.s.num||0),0)+1}
+function list(){const L=$('mqlist');const cs=cur();if(!cs.length){L.innerHTML=`<p class="hint" style="margin:0">Aún no hay acordes guardados en «${esc(mq.tema)}». Cada acorde queda con su tema, su número de compás y su nombre.</p>`;return}
+ L.innerHTML=`<h3 style="margin:4px 0">Acordes de «${esc(mq.tema)}»</h3>`+cs.map(({s,i})=>{const id=C.identify(s.notes);return `<div class="mqitem${mq.edit===i?' on':''}"><button class="mqgo" data-i="${i}"><span class="mqn">${esc(s.num)}</span><b>${esc(CN(id))}</b>${s.label?' · '+esc(s.label):''}<small>${esc(id.desc||'')} · ${esc(s.notes.map(N).join(' '))}</small></button><button data-del="${i}" aria-label="Borrar">✕</button></div>`}).join('')}
+function results(sel){const cs=cur(),groups=cs.map(x=>x.s.notes),written=cs.map(x=>'');let si=sel==null?null:cs.findIndex(x=>x.i===sel);
  if(mq.notes.length&&mq.edit===null){groups.push(mq.notes);written.push('');si=groups.length-1}
  st.ks=mq.ks;st.clef='sol';
  if(!groups.length){st.chords=[];st.keys=[];render();return}
@@ -1318,12 +1380,58 @@ function fromText(){const t=$('mqtxt').value;const p=window.BUSC&&BUSC.parse(t);
  mq.notes=out;changed()}
 function save(){if(!mq.notes.length){toast('Pon notas o escribe un acorde primero');return}
  const num=+$('mqnum').value||nextNum(),label=$('mqlabel').value.trim();
- const item={num,label,notes:mq.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))};
+ const tema=($('mqtema').value.trim()||mq.tema||'Mi tema');mq.tema=tema;const item={tema,num,label,notes:mq.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))};
  if(mq.edit!==null)mq.saved[mq.edit]=item;else mq.saved.push(item);
- mq.saved.sort((a,b)=>a.num-b.num);const idx=mq.saved.indexOf(item);
+ mq.saved.sort((a,b)=>a.tema===b.tema?a.num-b.num:0);const idx=mq.saved.indexOf(item);
  mq.edit=null;mq.notes=[];$('mqlabel').value='';$('mqnum').value=String(nextNum());$('mqsave').textContent='Guardar acorde';
  keep();drawAll();results(idx);toast('Guardado: compás '+num)}
 function load(i){const s=mq.saved[i];mq.edit=i;mq.notes=s.notes.map(n=>({...n}));$('mqnum').value=s.num;$('mqlabel').value=s.label||'';$('mqsave').textContent='Guardar cambios';drawAll();results(i);try{$('mqstaff').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+// ---------- exportar / abrir .gp5
+const TUN=[64,59,55,50,45,40]; // cuerda 1 (Mi agudo) a 6
+function fretting(notes){let ms=[...new Set(notes.map(C.midiOf))].sort((a,b)=>b-a);
+ const tryAt=sh=>{const m=ms.map(x=>x+sh);let best=null;
+  const rec=(k,st0,acc)=>{if(k===m.length){const fr=acc.map(x=>x[1]).filter(f=>f>0);const span=fr.length?Math.max(...fr)-Math.min(...fr):0,hi=fr.length?Math.max(...fr):0;const sc=span*10+hi;if(!best||sc<best.sc)best={sc,a:acc.slice()};return}
+   for(let s=st0;s<6;s++){const f=m[k]-TUN[s];if(f>=0&&f<=19){acc.push([s+1,f]);rec(k+1,s+1,acc);acc.pop()}}};
+  rec(0,0,[]);return best};
+ while(ms.length>6)ms.splice(1,1);
+ for(const sh of [0,12,-12,24,-24]){const b=tryAt(sh);if(b&&b.sc<60)return b.a}
+ while(ms.length){for(const sh of [0,12,-12,24]){const b=tryAt(sh);if(b)return b.a}ms.pop()}return[]}
+const ascii=t=>String(t).replace(/♭/g,'b').replace(/♯/g,'#');
+const b64u=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const u64=s=>JSON.parse(decodeURIComponent(escape(atob(s))));
+const fileName=t=>'Pentagrama-'+(String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'tema')+'.gp5';
+function buildGp5(){const cs=cur().map(x=>x.s);const max=cs.reduce((m,s)=>Math.max(m,+s.num||1),1);const DU={1:[1],2:[2,2],3:[2,4,4],4:[4,4,4,4]};
+ const measures=[];for(let n=1;n<=max;n++){const here=cs.filter(s=>(+s.num||1)===n).slice(0,8);
+  if(!here.length){measures.push({beats:[{dur:1,notes:[]}]});continue}
+  const d=DU[here.length]||here.map(()=>8);const beats=here.map((s,j)=>{const id=C.identify(s.notes);return{dur:d[j],text:ascii(id.single?N(id.root):CN(id)),notes:fretting(s.notes)}});
+  if(d===here.map(()=>8)||!DU[here.length]){const rest=8-here.length;for(let r=0;r<rest;r++)beats.push({dur:8,notes:[]})}
+  const lab=here.map(s=>s.label).filter(Boolean)[0];measures.push({marker:lab?ascii(lab):'',beats})}
+ const data={app:'Del pentagrama al acorde',v:1,tema:mq.tema,ks:mq.ks,km:mq.km,acordes:cs.map(s=>({num:s.num,label:s.label,notes:s.notes}))};
+ return GP5.write({title:mq.tema,subtitle:'Acordes',artist:'Del pentagrama al acorde',ks:mq.ks,tempo:80,notice:['Creado con la app Del pentagrama al acorde','PAC1:'+b64u(data)],measures})}
+async function exportGp5(){if(!cur().length){toast('Guarda al menos un acorde en este tema');return}
+ const bytes=buildGp5(),name=fileName(mq.tema);let file;try{file=new File([bytes],name,{type:'application/octet-stream'})}catch(e){}
+ try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:mq.tema});return}}catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast('Descargado: '+name)}
+function loadAT(){return window.alphaTab?Promise.resolve(window.alphaTab):new Promise((ok,ko)=>{const s=document.createElement('script');s.src='alphaTab.min.js';s.onload=()=>ok(window.alphaTab);s.onerror=()=>ko(new Error('no se pudo cargar el lector'));document.head.appendChild(s)})}
+function noteOfMidi(m,ks){let sp=C.spellPc(((m%12)+12)%12);if(ks<0&&sp.a===1)sp={L:(sp.L+1)%7,a:-1};const n={L:sp.L,a:sp.a,o:0,w:1};n.o=Math.round((m-C.midiOf(n))/12);return n}
+function uniqueTema(t){if(!mq.saved.some(x=>x.tema===t))return t;let k=2;while(mq.saved.some(x=>x.tema===`${t} (${k})`))k++;return `${t} (${k})`}
+function adopt(tema,ks,km,acordes){tema=uniqueTema(tema||'Tema importado');mq.tema=tema;
+ if(Array.isArray(km)){mq.km=km}else{const n=Math.abs(ks||0),a=ks>0?1:-1;mq.km=[];for(let i=0;i<n;i++)mq.km.push({p:(a>0?SHP:FLP)[i],a})}
+ deriveKs();acordes.forEach(x=>mq.saved.push({tema,num:+x.num||1,label:x.label||'',notes:x.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))}));
+ mq.edit=null;mq.notes=[];$('mqnum').value='';keep();drawAll();results(null);okk('');okc('');toast(`Abierto «${tema}»: ${acordes.length} acordes`);
+ try{$('mqlist').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayBuffer());let h={};try{h=GP5.readHead(buf)}catch(e){}
+ const pac=(h.notice||[]).join('').match(/PAC1:([A-Za-z0-9+/=]+)/);
+ if(pac){try{const d=u64(pac[1]);if(d&&Array.isArray(d.acordes)){adopt(d.tema,d.ks,d.km,d.acordes);return}}catch(e){}}
+ toast('Leyendo el archivo…');
+ try{const AT=await loadAT();const sc=AT.importer.ScoreLoader.loadScoreFromBytes(buf);const ks=sc.masterBars.length?(+sc.masterBars[0].keySignature||0):0;
+  const tr=sc.tracks.find(t=>!t.isPercussion)||sc.tracks[0];const bars=tr.staves[0].bars;const out=[];let multi=false;
+  const collect=min=>{out.length=0;bars.forEach((b,bi)=>{for(const bt of (b.voices[0]?b.voices[0].beats:[])){const ns=bt.notes.filter(n=>!n.isTieDestination).map(n=>n.realValue);
+   if(ns.length>=min&&out.length<300){const last=out[out.length-1];const key=ns.slice().sort().join(',');if(last&&last.num===bi+1&&last.key===key)continue;out.push({num:bi+1,key,label:'',notes:ns.sort((a,b)=>a-b).map(m=>noteOfMidi(m,ks))})}}})};
+  collect(2);if(!out.length)collect(1);
+  if(!out.length){toast('El archivo no tiene notas para leer');return}
+  adopt(sc.title||f.name.replace(/\.gp\d?$/i,''),Math.max(-7,Math.min(7,ks)),null,out)}
+ catch(e){console.error(e);toast('No pude leer ese archivo .gp5')}}
 function init(){
  $('mqstaff').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)toggle(+r.dataset.p)});
  $('mqkey').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)ktoggle(+r.dataset.k)});
@@ -1334,6 +1442,8 @@ function init(){
  $('mqclr').onclick=()=>{mq.notes=[];if(mq.edit!==null){mq.edit=null;$('mqsave').textContent='Guardar acorde';$('mqnum').value=String(nextNum());$('mqlabel').value=''}changed()};
  $('mqput').onclick=fromText;$('mqtxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText()}};
  $('mqsave').onclick=save;
+ $('mqexp').onclick=exportGp5;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
+ $('mqtema').onchange=()=>{const t=$('mqtema').value.trim();if(!t||t===mq.tema)return;mq.tema=t;mq.edit=null;$('mqnum').value='';keep();drawAll();results(null)};
  $('mqlist').onclick=e=>{const g=e.target.closest('[data-i]'),d=e.target.closest('[data-del]');
   if(d){const i=+d.dataset.del;mq.saved.splice(i,1);if(mq.edit===i){mq.edit=null;mq.notes=[]}keep();drawAll();results(null);return}
   if(g)load(+g.dataset.i)};
