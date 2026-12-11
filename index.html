@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2a2e32">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon/icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
-<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -113,6 +113,36 @@ main .band{padding-top:0}main .band:first-child{padding-top:clamp(20px,4vw,48px)
 .bnotes{display:flex;flex-wrap:wrap;gap:6px}.bnotes span{background:var(--card);border-radius:8px;padding:4px 10px}.bnotes b{color:var(--acc2)}
 body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(safe-area-inset-top),20px)}
 #readv .staffbox{cursor:pointer}#readv .staffbox.on{outline:3px solid var(--acc)}
+
+.mq{margin-top:14px;display:grid;gap:10px}
+.mqbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mqh{margin:6px 0 0;font-size:20px}
+.mqkey{background:var(--acc);color:#fff;border-radius:16px;height:24vh;min-height:170px;max-height:300px;display:flex;justify-content:center}
+.mqkey svg{height:100%;width:100%;max-width:560px;display:block}
+.mqks{margin:0;font-size:18px;font-weight:600}.mqks .warn{display:block;color:var(--acc2);font-weight:400;font-size:15px}
+.mqkey{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mqhead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mqre{width:52px;height:52px;min-width:52px;border-radius:99px;font-size:28px;line-height:1;padding:0;display:grid;place-items:center;background:var(--card);color:var(--acc);border:2px solid var(--acc)}
+.mqre.spin{animation:mqspin .6s ease-out}
+@keyframes mqspin{to{transform:rotate(360deg)}}
+.mqok{margin:-4px 0 0;min-height:0;font-size:15px;color:#9fd8a8}.mqok:empty{display:none}
+.mqflash{animation:mqfl .9s ease-out}
+@keyframes mqfl{0%{box-shadow:0 0 0 6px #9fd8a8}100%{box-shadow:0 0 0 0 transparent}}
+#res.mqord .key{margin-top:22px}
+.mqstaff{background:#f4f5f1;color:#1f2326;border-radius:16px;height:52vh;min-height:330px;max-height:620px;display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mqstaff svg{height:100%;width:100%;max-width:560px;display:block}
+.mqname{margin:0;font-size:20px;min-height:1.5em}.mqname b{color:var(--acc2);font-size:26px}
+#mqtxt{flex:1 1 200px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:18px}
+.mqsave{display:flex;gap:8px;flex-wrap:wrap;align-items:end;background:var(--paper);border-radius:14px;padding:10px}
+.mqsave label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.mqsave input{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
+.mqsave input[type=number]{width:84px}
+#mqlist{display:grid;gap:6px}
+.mqitem{display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:12px;padding:6px 6px 6px 12px}
+.mqitem.on{outline:3px solid var(--acc)}
+.mqitem button.mqgo{flex:1;text-align:start;background:none;border:0;padding:4px 0;min-height:44px;line-height:1.25}
+.mqitem small{display:block;color:var(--mute);font-size:13px}
+.mqitem .mqn{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;margin-right:8px;float:left}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -120,9 +150,39 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 <header class="band wood">
  <div class="in">
   <h1>Del pentagrama al acorde</h1>
-  <p class="lead">Fotografía primero la llave con su armadura (queda guardada) y luego la partitura. La app encuentra la tonalidad y la escala de la canción, y te muestra cada acorde en el mástil de tu instrumento.</p>
+  <p class="lead">Pon la llave a mano, toca las notas en el pentagrama grande o escribe el acorde, y guárdalo con su número de compás y un nombre. Abajo ves el acorde completo, cómo suena, la digitación, los reemplazos por 3ras, los acordes de la escala y las inversiones en el mástil.</p>
   <div class="chips" id="insts" role="group" aria-label="Instrumento"></div>
-  <div class="steps">
+
+<section class="mq">
+ <div class="mqhead"><h3 class="mqh">1 · Llave de todo el tema</h3><button class="mqre" id="mqrek" aria-label="Recargar y releer la llave"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button></div>
+ <p class="mqok" id="mqokk" aria-live="polite"></p>
+ <div id="mqkey" class="mqkey" aria-label="Llave: toca una línea o un espacio para poner o quitar un bemol o un sostenido"></div>
+ <div class="mqbar">
+  <div class="chips" id="mqkacc" role="group" aria-label="Qué pones en la llave"></div>
+  <button id="mqkclr">Borrar llave</button>
+ </div>
+ <p class="mqks" id="mqks"></p>
+ <div class="mqhead"><h3 class="mqh">2 · Notas del acorde</h3><button class="mqre" id="mqrec" aria-label="Recargar y releer el acorde"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/></svg></button></div>
+ <p class="mqok" id="mqokc" aria-live="polite"></p>
+ <div id="mqstaff" class="mqstaff" aria-label="Pentagrama: toca una línea o un espacio para poner o quitar una nota"></div>
+ <div class="mqbar">
+  <div class="chips" id="mqacc" role="group" aria-label="Alteración de la nota"></div>
+  <button id="mqclr">Borrar notas</button>
+ </div>
+ <p class="mqname" id="mqname"></p>
+ <div class="mqbar">
+  <input id="mqtxt" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="O escribe el acorde: Am7, F#m7b5, Bb/D" aria-label="Escribe el acorde">
+  <button class="pri" id="mqput">Poner</button>
+ </div>
+ <div class="mqsave">
+  <label>Compás <input id="mqnum" type="number" min="1" inputmode="numeric"></label>
+  <label style="flex:1 1 160px">Nombre <input id="mqlabel" type="text" placeholder="Ej.: Intro, Coro, A1" autocomplete="off"></label>
+  <button class="pri" id="mqsave">Guardar acorde</button>
+ </div>
+ <div id="mqlist"></div>
+</section>
+
+  <div hidden>  <div class="steps">
    <div class="step">
     <h3><span class="num">1</span>Llave y armadura</h3>
     <label class="shot small" id="shot2"><input type="file" accept="image/*" id="f2"><span><b>Foto de la llave</b><br><span class="hint">De cerca: la clave y sus ♯ o ♭</span></span></label>
@@ -163,7 +223,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
     <input type="file" id="file" accept=".xml,.musicxml,.mxl" aria-label="Archivo MusicXML">
     <p class="hint">Exportado de MuseScore, Finale o Sibelius. Un acorde por compás, con todas las voces juntas.</p>
    </div>
-  </details>
+  </details></div>
  </div>
 </header>
 
@@ -587,7 +647,7 @@ function rootPc(id){return C.pcOf(id.root.L,id.root.a)}
 function render(){
  const R=$('res');save();
  if(!st.chords.length&&st.preview){st.hz=null;R.innerHTML=`<div class="panel" id="cp">${chordPanel(INS())}</div>`;return}
- if(!st.chords.length){R.innerHTML=`<div class="empty"><h2>Aún no hay notas</h2><p>Toma la foto del pentagrama (paso 1) o pulsa <button id="ex2">Ver un ejemplo</button></p></div>`;$('ex2').onclick=()=>{$('txt').value=EX;runText()};return}
+ if(!st.chords.length){R.innerHTML=`<div class="empty"><h2>Aún no hay notas</h2><p>Toca las notas en el pentagrama grande, escribe un acorde o pulsa <button id="ex2">Ver un ejemplo</button></p></div>`;$('ex2').onclick=()=>{$('txt').value=EX;runText()};return}
  const K=KEY(),sc=K.sc,sn=C.scaleNotes(K.root,sc),tri=C.harmonize(K.root,sc,false),sev=C.harmonize(K.root,sc,true);st.hz={tri,sev};
  const why=[];
  if(st.ks!==null)why.push(`Armadura: ${C.ksName(st.ks)}, que corresponde a ${N(C.KMAJ[st.ks+7])} mayor o a ${N(C.KMIN[st.ks+7])} menor.`);
@@ -1157,10 +1217,132 @@ $('busc').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='bplay'){const B=st.bus;const v=(B.vs&&B.vs[0])||(B.an&&B.an[0]);if(v)hear(B.I,v);else hear(B.I,null,B.c.tones.map((x,i)=>({L:x.L,a:x.a,o:4,w:1})));return}
  if(b.dataset.bv){const B=st.bus,k=b.dataset.bv;let v=null;if(k[0]==='v')v=B.vs[+k.slice(1)];else if(k[0]==='n')v=B.an[+k.slice(1)];else{const [g,i]=k.slice(1).split('_');v=B.ss[+g].items[+i]}if(v)hear(B.I,v)}};
 document.addEventListener('click',e=>{if(e.target.closest('#lat,[data-inst]'))setTimeout(draw,0)});
-draw();
+window.BUSC={parse,mk,BYS};draw();
 })();
 
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ---------- maqueta: llave a mano, pentagrama grande, acordes guardados por compás
+const MQ=(()=>{
+let mq={ks:0,km:null,kacc:-1,notes:[],acc:'k',saved:[],edit:null};
+try{const s=JSON.parse(localStorage.getItem('pac-mq')||'null');if(s)mq={...mq,...s,notes:s.notes||[],edit:null}}catch(e){}
+const keep=()=>{try{localStorage.setItem('pac-mq',JSON.stringify({ks:mq.ks,km:mq.km,kacc:mq.kacc,notes:mq.notes,acc:mq.acc,saved:mq.saved}))}catch(e){}};
+const SHP=[8,5,9,6,3,7,4],FLP=[4,7,3,6,2,5,1]; // pasos de la armadura en clave de sol
+const PMIN=-6,PMAX=14,VW=360,TOP=34,SP=20,VH=TOP*2+(PMAX-PMIN)*SP;
+const yOf=p=>TOP+(PMAX-p)*SP;
+const LOf=p=>((p+30)%7+7)%7;
+const ORD={'1':SHP.map(LOf),'-1':FLP.map(LOf)}; // letras en orden de armadura
+if(!Array.isArray(mq.km)){const n=Math.abs(mq.ks||0),a=mq.ks>0?1:-1;mq.km=[];for(let i=0;i<n;i++)mq.km.push({p:(a>0?SHP:FLP)[i],a})}
+let kStd=true;
+function deriveKs(){const m=mq.km;kStd=true;if(!m.length){mq.ks=0;return}
+ const a=m[0].a,same=m.every(x=>x.a===a);const want=ORD[String(a)].slice(0,m.length);
+ const have=new Set(m.map(x=>LOf(x.p)));kStd=same&&want.every(L=>have.has(L));
+ mq.ks=same?a*m.length:0}
+deriveKs();
+const pasoOf=n=>n.L+7*n.o-30;
+function ksText(k){return k===0?'Sin alteraciones · Do mayor / La menor':`${Math.abs(k)} ${k>0?'♯':'♭'} · ${N(C.KMAJ[k+7])} mayor / ${N(C.KMIN[k+7])} menor`}
+function ksHtml(){if(kStd)return esc(ksText(mq.ks));
+ return esc(mq.ks?ksText(mq.ks):'Llave mezclada')+'<span class="warn">Ojo: no es una armadura habitual. Los bemoles van en orden Si Mi La Re Sol Do Fa y los sostenidos Fa Do Sol Re La Mi Si.</span>'}
+function keyStaff(){const k=mq.ks,KT=34,KS=15,kp=p=>KT+(10-p)*KS,KH=KT*2+12*KS,x0=14,keyX=132;
+ const km=mq.km.slice().sort((x,y)=>(ORD[String(x.a)].indexOf(LOf(x.p))+(x.a>0?0:.5))-(ORD[String(y.a)].indexOf(LOf(y.p))+(y.a>0?0:.5)));
+ let s=`<svg viewBox="0 0 ${VW} ${KH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Clave de sol con ${esc(ksText(k))}">`;
+ for(let i=0;i<5;i++){const y=kp(i*2);s+=`<line x1="${x0}" x2="${VW-10}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="2.2"/>`}
+ s+=`<text class="mus" x="${x0+8}" y="${kp(2)+1}" font-size="${KS*2*3.8}" fill="#fff">𝄞</text>`;
+ km.forEach((m,i)=>{const p=m.p,sh=m.a>0;
+  if(p>10)for(let q=12;q<=p;q+=2)s+=`<line x1="${keyX+i*25-6}" x2="${keyX+i*25+18}" y1="${kp(q)}" y2="${kp(q)}" stroke="#fff" stroke-width="2"/>`;
+  if(p<-1)for(let q=-2;q>=p;q-=2)s+=`<line x1="${keyX+i*25-6}" x2="${keyX+i*25+18}" y1="${kp(q)}" y2="${kp(q)}" stroke="#fff" stroke-width="2"/>`;
+  s+=`<text class="mus" x="${keyX+i*25}" y="${kp(p)+(sh?KS*.62:KS*.42)}" font-size="${KS*2.6}" fill="#fff">${sh?'♯':'♭'}</text>`});
+ if(!km.length)s+=`<text x="${keyX+10}" y="${kp(4)+6}" font-size="15" fill="#fff">toca para poner ${mq.kacc>0?'♯':'♭'}</text>`;
+ for(let p=-2;p<=12;p++)s+=`<rect data-k="${p}" x="0" y="${kp(p)-KS/2}" width="${VW}" height="${KS}" fill="transparent"/>`;
+ return s+'</svg>'}
+function ktoggle(p){const L=LOf(p);const i=mq.km.findIndex(m=>m.p===p);
+ if(i>=0)mq.km.splice(i,1);else{const j=mq.km.findIndex(m=>LOf(m.p)===L);if(j>=0)mq.km.splice(j,1);mq.km.push({p,a:mq.kacc})}
+ deriveKs();okk('');changed()}
+function staff(){
+ const k=mq.ks,x0=14,noteX=VW/2-10;
+ let s=`<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pentagrama de las notas">`;
+ for(let i=0;i<5;i++){const y=yOf(i*2);s+=`<line x1="${x0}" x2="${VW-10}" y1="${y}" y2="${y}" stroke="#1f2326" stroke-width="2"/>`}
+ const ns=mq.notes.map(n=>({n,p:pasoOf(n)})).sort((a,b)=>a.p-b.p);let last=-99,shift=false;
+ for(const {n,p} of ns){shift=(p-last===1)&&!shift;last=p;const x=noteX+(shift?SP*1.55:0),y=yOf(p);
+  for(let q=-2;q>=p;q-=2)s+=`<line x1="${noteX-SP*1.3}" x2="${noteX+SP*2.9}" y1="${yOf(q)}" y2="${yOf(q)}" stroke="#1f2326" stroke-width="2"/>`;
+  for(let q=10;q<=p;q+=2)s+=`<line x1="${noteX-SP*1.3}" x2="${noteX+SP*2.9}" y1="${yOf(q)}" y2="${yOf(q)}" stroke="#1f2326" stroke-width="2"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="${SP*.78}" ry="${SP*.58}" transform="rotate(-20 ${x} ${y})" fill="#1f2326"/>`;
+  if(n.a!==ksAlter(n.L,k))s+=`<text class="mus" x="${noteX-SP*2.6}" y="${y+SP*.5}" font-size="${SP*2.2}" fill="#e8672a">${n.a>0?'♯':n.a<0?'♭':'♮'}</text>`;
+  s+=`<text x="${noteX+SP*(shift?4.6:3.4)+6}" y="${y+6}" font-size="17" fill="#555b61" stroke="#f4f5f1" stroke-width="5" paint-order="stroke">${esc(N(n))}</text>`}
+ if(!ns.length)s+=`<text x="${VW/2}" y="${yOf(-4)+6}" font-size="16" text-anchor="middle" fill="#8a9096">Toca una línea o un espacio</text>`;
+ for(let p=PMIN;p<=PMAX;p++)s+=`<rect data-p="${p}" x="0" y="${yOf(p)-SP/2}" width="${VW}" height="${SP}" fill="transparent"/>`;
+ return s+'</svg>'}
+function nameLine(){const el=$('mqname');if(!mq.notes.length){el.innerHTML='<span class="hint">Toca las notas en el pentagrama o escribe el acorde.</span>';return}
+ const id=C.identify(mq.notes);const ns=mq.notes.slice().sort((a,b)=>C.midiOf(a)-C.midiOf(b)).map(N).join(' · ');
+ el.innerHTML=id.single?`<b>${esc(N(id.root))}</b> <span class="hint">nota sola</span>`:`<b>${esc(CN(id))}</b> ${esc(id.desc||'')} <span class="hint">· ${esc(ns)} · ${esc(id.tones.map(t=>C.lbl(t.l)).join(' '))}</span>`}
+function drawAll(){$('mqks').innerHTML=ksHtml();$('mqkey').innerHTML=keyStaff();
+ $('mqkacc').innerHTML=[[-1,'♭ bemol'],[1,'♯ sostenido']].map(([a,l])=>`<button class="chip" data-ka="${a}" aria-pressed="${mq.kacc===a}">${l}</button>`).join('');$('mqstaff').innerHTML=staff();
+ $('mqacc').innerHTML=[['k','Según llave'],['0','♮'],['1','♯'],['-1','♭']].map(([a,l])=>`<button class="chip" data-a="${a}" aria-pressed="${String(mq.acc)===a}">${l}</button>`).join('');
+ nameLine();list();if(!$('mqnum').value)$('mqnum').value=String(nextNum())}
+function nextNum(){return mq.saved.reduce((m,s)=>Math.max(m,+s.num||0),0)+1}
+function list(){const L=$('mqlist');if(!mq.saved.length){L.innerHTML='<p class="hint" style="margin:0">Aún no guardas acordes. Cada acorde guardado queda con su número de compás y su nombre.</p>';return}
+ L.innerHTML='<h3 style="margin:4px 0">Acordes guardados</h3>'+mq.saved.map((s,i)=>{const id=C.identify(s.notes);return `<div class="mqitem${mq.edit===i?' on':''}"><button class="mqgo" data-i="${i}"><span class="mqn">${esc(s.num)}</span><b>${esc(CN(id))}</b>${s.label?' · '+esc(s.label):''}<small>${esc(id.desc||'')} · ${esc(s.notes.map(N).join(' '))}</small></button><button data-del="${i}" aria-label="Borrar">✕</button></div>`}).join('')}
+function results(sel){const groups=mq.saved.map(s=>s.notes),written=mq.saved.map(s=>'');let si=sel;
+ if(mq.notes.length&&mq.edit===null){groups.push(mq.notes);written.push('');si=groups.length-1}
+ st.ks=mq.ks;st.clef='sol';
+ if(!groups.length){st.chords=[];st.keys=[];render();return}
+ analyse(groups,written);if(si!=null&&si>=0&&si<groups.length){st.sel=si;render()}}
+function changed(){keep();drawAll();results(mq.edit!==null?mq.edit:null)}
+const hhmm=()=>new Date().toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+function okk(t){$('mqokk').textContent=t}function okc(t){$('mqokc').textContent=t}
+function spin(b,box){b.classList.remove('spin');void b.offsetWidth;b.classList.add('spin');box.classList.remove('mqflash');void box.offsetWidth;box.classList.add('mqflash')}
+function reKey(){try{const s=JSON.parse(localStorage.getItem('pac-mq')||'null');if(s&&Array.isArray(s.km))mq.km=s.km}catch(e){}
+ deriveKs();keep();drawAll();results(mq.edit!==null?mq.edit:null);spin($('mqrek'),$('mqkey'));
+ okk(`✓ Llave releída a las ${hhmm()}: ${kStd||mq.ks?ksText(mq.ks):'llave mezclada'}`)}
+function reChord(){drawAll();results(mq.edit!==null?mq.edit:null);spin($('mqrec'),$('mqstaff'));
+ if(!mq.notes.length){okc(`✓ Releído a las ${hhmm()}: no hay notas en el pentagrama`);return}
+ const id=C.identify(mq.notes);okc(`✓ Acorde releído a las ${hhmm()}: ${id.single?N(id.root)+' (nota sola)':CN(id)} · ${mq.notes.slice().sort((a,b)=>C.midiOf(a)-C.midiOf(b)).map(N).join(' ')}`);
+ try{$('cp').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}
+// orden de resultados: primero el acorde (con inversiones), después la tonalidad y su escala
+function reorder(){const R=$('res');if(!R)return;const two=R.querySelector('.two'),key=R.querySelector('.key');if(!two||!key)return;
+ const cp=two.querySelector('#cp'),sp=[...two.children].find(e=>e!==cp);let alts=key.nextElementSibling;if(alts&&!alts.querySelector('[data-key]'))alts=null;
+ const rest=[...R.children].filter(e=>e!==key&&e!==alts&&e!==two);
+ R.classList.add('mqord');R.prepend(cp);cp.after(key);let last=key;if(alts){last.after(alts);last=alts}if(sp){last.after(sp);sp.style.marginTop='16px';last=sp}
+ rest.forEach(e=>{R.append(e)});two.remove()}
+{const _r=render;render=function(){_r.apply(this,arguments);try{reorder()}catch(e){console.error(e)}}}
+function toggle(p){okc('');const L=((p+30)%7+7)%7,o=Math.floor((p+30)/7);const i=mq.notes.findIndex(n=>n.L===L&&n.o===o);
+ if(i>=0)mq.notes.splice(i,1);else{const a=mq.acc==='k'?ksAlter(L,mq.ks):+mq.acc;const n={L,a,o,w:1};mq.notes.push(n);try{ac();pluck(C.midiOf(n),ctx.currentTime,.3,.996)}catch(e){}}
+ changed()}
+function fromText(){const t=$('mqtxt').value;const p=window.BUSC&&BUSC.parse(t);
+ if(!p||p.bad!==undefined){toast(p&&p.bad!==undefined?`No conozco «${p.bad}»`:'Escribe una nota y un tipo, ej.: Am7');return}
+ const c=BUSC.mk(p.root,BUSC.BYS[p.s],p.bass);let prev=-1;const out=[];
+ const start=(p.root.L>=4?3:4);
+ if(c.slash&&p.bass){const b={L:p.bass.L,a:p.bass.a,o:3,w:1};out.push(b);prev=C.midiOf(b)}
+ for(const t of c.tones){if(c.slash&&t.pc===C.pcOf(p.bass.L,p.bass.a))continue;const n={L:t.L,a:t.a,o:start,w:1};while(C.midiOf(n)<=prev)n.o++;prev=C.midiOf(n);out.push(n)}
+ // que quepa en el pentagrama
+ while(out.some(n=>pasoOf(n)>PMAX)&&!out.some(n=>pasoOf(n)-7<PMIN))out.forEach(n=>n.o--);
+ mq.notes=out;changed()}
+function save(){if(!mq.notes.length){toast('Pon notas o escribe un acorde primero');return}
+ const num=+$('mqnum').value||nextNum(),label=$('mqlabel').value.trim();
+ const item={num,label,notes:mq.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))};
+ if(mq.edit!==null)mq.saved[mq.edit]=item;else mq.saved.push(item);
+ mq.saved.sort((a,b)=>a.num-b.num);const idx=mq.saved.indexOf(item);
+ mq.edit=null;mq.notes=[];$('mqlabel').value='';$('mqnum').value=String(nextNum());$('mqsave').textContent='Guardar acorde';
+ keep();drawAll();results(idx);toast('Guardado: compás '+num)}
+function load(i){const s=mq.saved[i];mq.edit=i;mq.notes=s.notes.map(n=>({...n}));$('mqnum').value=s.num;$('mqlabel').value=s.label||'';$('mqsave').textContent='Guardar cambios';drawAll();results(i);try{$('mqstaff').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+function init(){
+ $('mqstaff').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)toggle(+r.dataset.p)});
+ $('mqkey').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)ktoggle(+r.dataset.k)});
+ $('mqkacc').onclick=e=>{const b=e.target.closest('[data-ka]');if(b){mq.kacc=+b.dataset.ka;keep();drawAll()}};
+ $('mqkclr').onclick=()=>{mq.km=[];deriveKs();okk('');changed()};
+ $('mqrek').onclick=reKey;$('mqrec').onclick=reChord;
+ $('mqacc').onclick=e=>{const b=e.target.closest('[data-a]');if(b){mq.acc=b.dataset.a==='k'?'k':+b.dataset.a;keep();drawAll()}};
+ $('mqclr').onclick=()=>{mq.notes=[];if(mq.edit!==null){mq.edit=null;$('mqsave').textContent='Guardar acorde';$('mqnum').value=String(nextNum());$('mqlabel').value=''}changed()};
+ $('mqput').onclick=fromText;$('mqtxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText()}};
+ $('mqsave').onclick=save;
+ $('mqlist').onclick=e=>{const g=e.target.closest('[data-i]'),d=e.target.closest('[data-del]');
+  if(d){const i=+d.dataset.del;mq.saved.splice(i,1);if(mq.edit===i){mq.edit=null;mq.notes=[]}keep();drawAll();results(null);return}
+  if(g)load(+g.dataset.i)};
+ document.addEventListener('click',e=>{if(e.target.closest('#lat'))setTimeout(()=>{nameLine();list()},0)});
+ drawAll();results(null)}
+return{init};
+})();
+setTimeout(MQ.init,0);
+
 // ---------- init
 let sv={};try{sv=JSON.parse(localStorage.getItem('pac-v2')||'{}')}catch(e){}
 st.lat=sv.lat!==false;st.inst=sv.inst||'gtr';st.bpm=sv.bpm||90;st.ks=Number.isInteger(sv.ks)?sv.ks:null;st.clef=sv.clef||'sol';
@@ -1169,5 +1351,6 @@ if(sv.txt){const r=C.parseText(sv.txt);if(r.chords.length){analyse(r.chords)}els
 }
 </script>
 <script src="jszip.min.js" defer></script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>
