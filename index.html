@@ -138,6 +138,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqsave input{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
 .mqsave input[type=number]{width:84px}
 .mqfile button{flex:1 1 150px}
+.mqwa{background:#25d366;color:#fff;border-color:#25d366;font-weight:700}
 #mqlist{display:grid;gap:6px}
 .mqitem{display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:12px;padding:6px 6px 6px 12px}
 .mqitem.on{outline:3px solid var(--acc)}
@@ -184,6 +185,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
  <div id="mqlist"></div>
  <div class="mqbar mqfile">
   <button class="pri" id="mqexp">Exportar tema (.gp5)</button>
+  <button id="mqwa" class="mqwa">Compartir por WhatsApp</button>
   <button id="mqimp">Abrir .gp5</button>
   <input id="mqfile" type="file" hidden>
  </div>
@@ -1408,6 +1410,12 @@ function buildGp5(){const cs=cur().map(x=>x.s);const max=cs.reduce((m,s)=>Math.m
   const lab=here.map(s=>s.label).filter(Boolean)[0];measures.push({marker:lab?ascii(lab):'',beats})}
  const data={app:'Del pentagrama al acorde',v:1,tema:mq.tema,ks:mq.ks,km:mq.km,acordes:cs.map(s=>({num:s.num,label:s.label,notes:s.notes}))};
  return GP5.write({title:mq.tema,subtitle:'Acordes',artist:'Del pentagrama al acorde',ks:mq.ks,tempo:80,notice:['Creado con la app Del pentagrama al acorde','PAC1:'+b64u(data)],measures})}
+async function shareWA(){if(!cur().length){toast('Guarda al menos un acorde en este tema');return}
+ const bytes=buildGp5(),name=fileName(mq.tema),msg=`Acordes de «${mq.tema}» (archivo ${name}). Ábrelo en Guitar Pro o en la app: https://sergiobriceno.github.io/pentagrama-app/`;let file;try{file=new File([bytes],name,{type:'application/octet-stream'})}catch(e){}
+ try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:msg});return}}catch(e){if(e&&e.name==='AbortError')return}
+ // sin compartir archivos: se descarga el archivo y se abre WhatsApp con el mensaje para adjuntarlo
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+ toast('Archivo descargado: adjúntalo en WhatsApp');setTimeout(()=>{location.href='https://wa.me/?text='+encodeURIComponent(msg)},900)}
 async function exportGp5(){if(!cur().length){toast('Guarda al menos un acorde en este tema');return}
  const bytes=buildGp5(),name=fileName(mq.tema);let file;try{file=new File([bytes],name,{type:'application/octet-stream'})}catch(e){}
  try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:mq.tema});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -1442,7 +1450,7 @@ function init(){
  $('mqclr').onclick=()=>{mq.notes=[];if(mq.edit!==null){mq.edit=null;$('mqsave').textContent='Guardar acorde';$('mqnum').value=String(nextNum());$('mqlabel').value=''}changed()};
  $('mqput').onclick=fromText;$('mqtxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText()}};
  $('mqsave').onclick=save;
- $('mqexp').onclick=exportGp5;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
+ $('mqexp').onclick=exportGp5;$('mqwa').onclick=shareWA;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
  $('mqtema').onchange=()=>{const t=$('mqtema').value.trim();if(!t||t===mq.tema)return;mq.tema=t;mq.edit=null;$('mqnum').value='';keep();drawAll();results(null)};
  $('mqlist').onclick=e=>{const g=e.target.closest('[data-i]'),d=e.target.closest('[data-del]');
   if(d){const i=+d.dataset.del;mq.saved.splice(i,1);if(mq.edit===i){mq.edit=null;mq.notes=[]}keep();drawAll();results(null);return}
