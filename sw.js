@@ -1,5 +1,5 @@
-// Caché para usar la app sin internet (primero la red, para recibir actualizaciones). Versión 20261212-1516-f49b7deb
-const V='pac-20261212-1516-f49b7deb',FILES=["./", "index.html", "acordes.html", "escalas.html", "manifest.webmanifest", "jszip.min.js", "alphaTab.min.js", "fonts/fonts.css", "fonts/Alegreya-500.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2", "fonts/AlegreyaSans-700.woff2", "fonts/NotoMusic-400.woff2", "fonts/NotoMusic-sym.woff2", "icon/icon-180.png", "icon/icon-32.png", "icon/icon-512.png", "icon/icon.svg"];
+// Caché para usar la app sin internet (primero la red, para recibir actualizaciones). Versión 20261212-1542-e8c4b42d
+const V='pac-20261212-1542-e8c4b42d',FILES=["./", "index.html", "acordes.html", "escalas.html", "manifest.webmanifest", "jszip.min.js", "alphaTab.min.js", "fonts/fonts.css", "fonts/Alegreya-500.woff2", "fonts/AlegreyaSans-400.woff2", "fonts/AlegreyaSans-500.woff2", "fonts/AlegreyaSans-700.woff2", "fonts/NotoMusic-400.woff2", "fonts/NotoMusic-sym.woff2", "icon/icon-180.png", "icon/icon-32.png", "icon/icon-512.png", "icon/icon.svg"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.location.origin))return;

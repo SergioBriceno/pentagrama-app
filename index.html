@@ -190,7 +190,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
   <button id="mqimp">Abrir .gp5</button>
   <input id="mqfile" type="file" hidden>
  </div>
- <p class="hint" style="margin:0">Cada acorde se guarda en la inversión y posición que tengas elegida abajo (‹ › o los botones de inversión). «PDF para imprimir» arma hojas carta con 9 acordes (3 × 3), fondo blanco. El archivo .gp5 se abre en Guitar Pro (un compás por número, con el nombre de cada acorde) y también aquí, con «Abrir .gp5», para recuperar el tema completo.</p>
+ <p class="hint" style="margin:0">Cada acorde se guarda en la inversión y posición que tengas elegida abajo (‹ › o los botones de inversión). «PDF para imprimir» arma hojas carta con 16 acordes (4 × 4), fondo blanco. El archivo .gp5 se abre en Guitar Pro (un compás por número, con el nombre de cada acorde) y también aquí, con «Abrir .gp5», para recuperar el tema completo.</p>
 </section>
 
   <div hidden>  <div class="steps">
@@ -1310,30 +1310,32 @@ function build(pages){const objs=[];const add=s=>{objs.push(s);return objs.lengt
  out+=`trailer\n<< /Size ${objs.length+1} /Root ${cat} 0 R >>\nstartxref\n${x}\n%%EOF\n`;
  const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++){const c=out.charCodeAt(i);b[i]=c<256?c:63}return b}
 // cards: [{num,label,name,inv,desc,notes,tab,fr:[...], strings:n, base, labels:[...por cuerda], root:[bool...], inst}]
-function make(title,sub,cards){const per=9,M=36,top=86,gap=10,cw=(W-2*M-2*gap)/3,ch=(H-top-M-2*gap)/3;const pages=[];const np=Math.max(1,Math.ceil(cards.length/per));
+function make(title,sub,cards,cols,rows){cols=cols||3;rows=rows||4;const per=cols*rows,M=32,top=80,gap=8,cw=(W-2*M-(cols-1)*gap)/cols,ch=(H-top-M-(rows-1)*gap)/rows;const pages=[];const np=Math.max(1,Math.ceil(cards.length/per));
  for(let p=0;p<np;p++){const g=Page();
-  g.text(M,M+16,title,22,true);g.text(W-M,M+16,`Hoja ${p+1} de ${np}`,9,false,.35,'r');g.text(M,M+34,sub,10,false,.3);g.line(M,M+44,W-M,M+44,.6,.6);
-  cards.slice(p*per,p*per+per).forEach((c,i)=>{const col=i%3,row=Math.floor(i/3),x=M+col*(cw+gap),y=top+row*(ch+gap);card(g,c,x,y,cw,ch)});
-  g.text(W/2,H-16,'Del pentagrama al acorde',7,false,.55,'c');pages.push(g)}
+  g.text(M,M+14,title,20,true);g.text(W-M,M+14,`Hoja ${p+1} de ${np}`,8,false,.35,'r');g.text(M,M+31,sub,9,false,.3);g.line(M,M+40,W-M,M+40,.6,.6);
+  cards.slice(p*per,p*per+per).forEach((c,i)=>{const col=i%cols,row=Math.floor(i/cols),x=M+col*(cw+gap),y=top+row*(ch+gap);card(g,c,x,y,cw,ch)});
+  g.text(W/2,H-14,'Del pentagrama al acorde',6.5,false,.55,'c');pages.push(g)}
  return build(pages)}
 function card(g,c,x,y,w,h){g.rect(x,y,w,h,.5,.7);
- g.text(x+8,y+14,`Compás ${c.num}`+(c.label?` · ${c.label}`:''),8.5,false,.3);
- g.text(x+8,y+34,c.name,18,true);
- let yy=y+47;const il=wrap(c.inv,w-16,8,true).slice(0,2);il.forEach(t=>{g.text(x+8,yy,t,8,true,.15);yy+=9.5});
- wrap(c.desc,w-16,7.5).slice(0,3-il.length+1).forEach(t=>{g.text(x+8,yy,t,7.5,false,.3);yy+=9});
+ const k=Math.max(.72,Math.min(1,w/180,h/230)),sm=Math.max(6.2,7.5*k),pad=6;
+ g.text(x+pad,y+sm+4,`Compás ${c.num}`+(c.label?` · ${c.label}`:''),sm,false,.3);
+ const nz=Math.max(12,17*k);let yy=y+sm+6+nz;g.text(x+pad,yy,c.name,nz,true);yy+=sm+3;
+ const il=wrap(c.inv,w-2*pad,sm,true).slice(0,2);il.forEach(t=>{g.text(x+pad,yy,t,sm,true,.15);yy+=sm+1.5});
+ wrap(c.desc,w-2*pad,sm-.4).slice(0,h<200?1:2).forEach(t=>{g.text(x+pad,yy,t,sm-.4,false,.3);yy+=sm+1});
  // diagrama de 5 trastes
- const n=c.strings,nf=5,T=y+96,B=y+h-26,gy=(B-T)/nf,gx=Math.min(22,(w-60)/(n-1)),L=x+(w-gx*(n-1))/2;
- if(c.base===1)g.rect(L,T-2.5,gx*(n-1),2.5,0,0,0);else g.text(L-8,T+gy*.62,c.base+'ª',8,false,0,'r');
+ const n=c.strings,nf=5,T=yy+10,B=y+h-sm-8,gy=(B-T)/nf,gx=Math.min(20,(w-44)/(n-1),gy*1.05),L=x+(w-gx*(n-1))/2;
+ if(c.base===1)g.rect(L,T-2.5,gx*(n-1),2.5,0,0,0);else g.text(L-7,T+gy*.62,c.base+'ª',sm,false,0,'r');
  for(let i=0;i<=nf;i++)g.line(L,T+i*gy,L+gx*(n-1),T+i*gy,.5,.35);
  for(let i=0;i<n;i++)g.line(L+i*gx,T,L+i*gx,B,.6,0);
+ const r=Math.min(7.2,gy*.44,gx*.44);
  c.fr.forEach((f,i)=>{const cx=L+i*gx;
-  if(f<0){g.text(cx,T-6,'×',9,false,0,'c');return}
+  if(f<0){g.text(cx,T-4,'×',sm+1,false,0,'c');return}
   const lab=c.labels[i]||'';
-  if(f===0){g.circle(cx,T-9,3.2,.7,0);g.text(cx,B+10,lab,6.5,false,.25,'c');return}
-  const cy=T+(f-c.base+.5)*gy,r=Math.min(7.5,gy*.42,gx*.42);
+  if(f===0){g.circle(cx,T-6.5,2.8,.7,0);return}
+  const cy=T+(f-c.base+.5)*gy;
   if(c.root[i])g.circle(cx,cy,r,1.1,0,.82);else g.circle(cx,cy,r,.9,0);
-  g.text(cx,cy+2.4,lab,lab.length>2?5.6:6.8,true,0,'c')});
- g.text(x+w/2,y+h-8,c.tab+(c.instName?'   ·   '+c.instName:''),7.5,false,.3,'c')}
+  const fs=Math.min(lab.length>2?5.6:6.8,r*.95);g.text(cx,cy+fs*.36,lab,fs,true,0,'c')});
+ g.text(x+w/2,y+h-5,c.tab+(c.instName?'  ·  '+c.instName:''),sm,false,.3,'c')}
 function wrap(t,maxw,sz,b){const out=[];let cur='';for(const w of String(t).split(' ')){const tt=cur?cur+' '+w:w;if(tw(tt,sz,b)>maxw&&cur){out.push(cur);cur=w}else cur=tt}if(cur)out.push(cur);return out}
 return{make};
 })();
@@ -1488,7 +1490,7 @@ function pdfCards(){const out=[];for(const {s:sv} of cur()){const id=C.identify(
   out.push({num:sv.num,label:sv.label,name:CN(id),inv:[v.inv,v.order,v.tipo].filter(Boolean).join(' · '),desc:`${id.desc||''} · ${notes} · ${id.tones.filter(t=>!t.missing).map(t=>C.lbl(t.l)).join(' ')}`,
    strings:I.str.length,fr:v.fr,base,labels,root,tab:tabS(v),instName:I.k==='gtr'?'':I.n})}
  return out}
-function pdfBytes(){const cards=pdfCards();return PDFA.make(mq.tema,`Llave: ${mq.ks?Math.abs(mq.ks)+(mq.ks<0?' bemoles':' sostenidos')+' ('+ksText(mq.ks).split(' · ')[1]+')':'sin alteraciones (Do mayor / La menor)'}  ·  ${cards.length} acordes en orden de compás`,cards)}
+function pdfBytes(){const cards=pdfCards();return PDFA.make(mq.tema,`Llave: ${mq.ks?Math.abs(mq.ks)+(mq.ks<0?' bemoles':' sostenidos')+' ('+ksText(mq.ks).split(' · ')[1]+')':'sin alteraciones (Do mayor / La menor)'}  ·  ${cards.length} acordes en orden de compás`,cards,...(window.__pdfGrid||[4,4]))}
 async function sharePdf(){if(!cur().length){toast('Guarda al menos un acorde en este tema');return}
  const bytes=pdfBytes(),name=fileName(mq.tema).replace(/\.gp5$/,'.pdf');let file;try{file=new File([bytes],name,{type:'application/pdf'})}catch(e){}
  try{if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:mq.tema});return}}catch(e){if(e&&e.name==='AbortError')return}
