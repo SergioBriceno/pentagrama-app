@@ -200,7 +200,7 @@ body{padding-bottom:84px}
   <p class="mqinv" id="mqinv"></p>
   <div class="mqbtns"><button class="pri" id="mqsave">Guardar acorde</button><button id="mqnew">+ Nuevo tema</button></div>
   <div id="mqtlist" class="mqtlist"></div>
-  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">13-12 16:11 UTC</span></p>
+  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">13-12 16:39 UTC</span></p>
  </div>
  <div id="mqlist"></div>
  <div class="mqfab" id="mqfab" role="group" aria-label="Recorrer los acordes del tema">
@@ -1582,7 +1582,7 @@ async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayB
 // ---------- botones flotantes: anterior / oír / siguiente
 function fabLabel(){const cs=cur(),k=cs.findIndex(x=>x.i===mq.edit);if(k<0){$('mqfabl').textContent=cs.length?`${cs.length} acordes`:'';return}
  const sv=cs[k].s,same=cs.filter(x=>+x.s.num===+sv.num),pos=same.findIndex(x=>x.i===cs[k].i)+1;
- $('mqfabl').textContent=`Compás ${sv.num}${same.length>1?'-'+pos:''} · ${CN(C.identify(sv.notes))}`}
+ $('mqfabl').textContent=`Compás ${sv.num}${pos>1?'-'+(pos-1):''} · ${CN(C.identify(sv.notes))}`}
 function step(d){const cs=cur();if(!cs.length){toast('Aún no hay acordes guardados en este tema');return}
  const k=cs.findIndex(x=>x.i===mq.edit);let n=k<0?(d>0?0:cs.length-1):k+d;if(n<0||n>=cs.length){toast(d>0?'Es el último acorde':'Es el primer acorde');return}
  load(cs[n].i)}
