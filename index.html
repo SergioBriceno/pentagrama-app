@@ -137,6 +137,16 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqsave label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 .mqsave input{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
 .mqsave input[type=number]{width:84px}
+.mqinv{flex:1 1 100%;margin:0;font-size:14px;color:var(--mute)}.mqinv b{color:var(--acc2)}
+.mqbtns{flex:1 1 100%;display:flex;gap:8px}.mqbtns .pri{flex:1}
+.mqtlist{flex:1 1 100%;display:grid;gap:6px}
+.mqtlist h4{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.mqt{display:flex;gap:6px;align-items:center}
+.mqt button.go{flex:1;text-align:start;min-height:44px;background:var(--card);border-radius:10px}
+.mqt button.go[aria-current=true]{outline:2px solid var(--acc)}
+.mqt button.go small{color:var(--mute);margin-left:6px}
+.mqt button.del{min-height:34px;font-size:13px;padding:0 10px;border-radius:8px}
+.mqt button.del.sure{background:#b3432a;color:#fff;border-color:#b3432a}
 .mqfile button{flex:1 1 150px}
 .mqfab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:8px}
 .mqfab button{width:42px;height:42px;min-width:42px;padding:0;border-radius:99px;font-size:22px;line-height:1;display:grid;place-items:center;background:#2a2e32;color:#fff;border:2px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.45)}
@@ -187,7 +197,10 @@ body{padding-bottom:84px}
   <label style="flex:1 1 100%">Tema <input id="mqtema" type="text" list="mqtemas" placeholder="Ej.: Preludio" autocomplete="off"></label><datalist id="mqtemas"></datalist>
   <label>Compás <input id="mqnum" type="number" min="1" inputmode="numeric"></label>
   <label style="flex:1 1 160px">Nombre del acorde <input id="mqlabel" type="text" placeholder="Ej.: Intro, Coro, A1" autocomplete="off"></label>
-  <button class="pri" id="mqsave">Guardar acorde</button>
+  <p class="mqinv" id="mqinv"></p>
+  <div class="mqbtns"><button class="pri" id="mqsave">Guardar acorde</button><button id="mqnew">+ Nuevo tema</button></div>
+  <div id="mqtlist" class="mqtlist"></div>
+  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">13-12 14:26 UTC</span></p>
  </div>
  <div id="mqlist"></div>
  <div class="mqfab" id="mqfab" role="group" aria-label="Recorrer los acordes del tema">
@@ -1356,9 +1369,9 @@ return{make};
 
 // ---------- maqueta: llave a mano, pentagrama grande, acordes guardados por compás
 const MQ=(()=>{
-let mq={ks:0,km:null,kacc:-1,tema:'',notes:[],acc:'k',saved:[],edit:null};
+let mq={ks:0,km:null,kacc:-1,tema:'',tk:{},notes:[],acc:'k',saved:[],edit:null};
 try{const s=JSON.parse(localStorage.getItem('pac-mq')||'null');if(s)mq={...mq,...s,notes:s.notes||[],edit:null}}catch(e){}
-const keep=()=>{try{localStorage.setItem('pac-mq',JSON.stringify({ks:mq.ks,km:mq.km,kacc:mq.kacc,tema:mq.tema,notes:mq.notes,acc:mq.acc,saved:mq.saved}))}catch(e){}};
+const keep=()=>{try{if(mq.tema&&mq.tk)mq.tk[mq.tema]=mq.km;localStorage.setItem('pac-mq',JSON.stringify({ks:mq.ks,km:mq.km,kacc:mq.kacc,tema:mq.tema,tk:mq.tk,notes:mq.notes,acc:mq.acc,saved:mq.saved}))}catch(e){}};
 const SHP=[8,5,9,6,3,7,4],FLP=[4,7,3,6,2,5,1]; // pasos de la armadura en clave de sol
 const PMIN=-6,PMAX=14,VW=360,TOP=34,SP=20,VH=TOP*2+(PMAX-PMIN)*SP;
 const yOf=p=>TOP+(PMAX-p)*SP;
@@ -1374,6 +1387,19 @@ deriveKs();
 if(!mq.tema)mq.tema='Mi tema';mq.saved.forEach(x=>{if(!x.tema)x.tema=mq.tema});
 const cur=()=>mq.saved.map((s,i)=>({s,i})).filter(x=>x.s.tema===mq.tema);
 const temas=()=>[...new Set(mq.saved.map(x=>x.tema).concat(mq.tema))].filter(Boolean);
+if(!mq.tk||typeof mq.tk!=='object')mq.tk={};
+// cambiar de tema: cada tema guarda su propia llave
+function switchTema(t){if(!t||t===mq.tema)return;mq.tk[mq.tema]=mq.km;mq.tema=t;mq.km=Array.isArray(mq.tk[t])?mq.tk[t].map(x=>({...x})):[];deriveKs();
+ mq.edit=null;mq.notes=[];$('mqnum').value='';$('mqlabel').value='';$('mqsave').textContent='Guardar acorde';okk('');okc('');keep();drawAll();results(null)}
+function newTema(){let t='Tema nuevo',k=2;while(temas().includes(t)&&(t!==mq.tema||cur().length))t='Tema nuevo '+(k++);
+ mq.tk[mq.tema]=mq.km;mq.tema=t;mq.km=[];deriveKs();mq.edit=null;mq.notes=[];$('mqnum').value='';$('mqlabel').value='';$('mqtxt').value='';$('mqsave').textContent='Guardar acorde';okk('');okc('');keep();drawAll();results(null);
+ const f=$('mqtema');f.value='';f.placeholder='Nombre del tema nuevo';try{f.focus()}catch(e){}toast('Tema nuevo: escribe su nombre')}
+let delAsk=null;
+function temaList(){const T=temas().filter(t=>t!=='Tema nuevo'||mq.saved.some(x=>x.tema===t)||t===mq.tema);const L=$('mqtlist');
+ L.innerHTML='<h4>Temas guardados</h4>'+T.map(t=>{const n=mq.saved.filter(x=>x.tema===t).length;return `<div class="mqt"><button class="go" data-tema="${esc(t)}" aria-current="${t===mq.tema}">${esc(t)}<small>${n} acorde${n===1?'':'s'}</small></button>${t===mq.tema?`<button class="del${delAsk===t?' sure':''}" data-deltema="${esc(t)}">${delAsk===t?'¿Borrar? Toca otra vez':'Borrar tema'}</button>`:''}</div>`}).join('')}
+function delTema(t){if(delAsk!==t){delAsk=t;temaList();setTimeout(()=>{if(delAsk===t){delAsk=null;temaList()}},4000);return}
+ delAsk=null;mq.saved=mq.saved.filter(x=>x.tema!==t);delete mq.tk[t];const rest=temas().filter(x=>x!==t);
+ const nx=[...new Set(mq.saved.map(x=>x.tema))][0];mq.tema='';if(nx)switchTema(nx);else newTema();delete mq.tk[''];keep();toast(`Tema «${t}» borrado`)}
 const pasoOf=n=>n.L+7*n.o-30;
 function ksText(k){return k===0?'Sin alteraciones · Do mayor / La menor':`${Math.abs(k)} ${k>0?'♯':'♭'} · ${N(C.KMAJ[k+7])} mayor / ${N(C.KMIN[k+7])} menor`}
 function ksHtml(){if(kStd)return esc(ksText(mq.ks));
@@ -1410,10 +1436,11 @@ function staff(){
 function nameLine(){const el=$('mqname');if(!mq.notes.length){el.innerHTML='<span class="hint">Toca las notas en el pentagrama o escribe el acorde.</span>';return}
  const id=C.identify(mq.notes);const ns=mq.notes.slice().sort((a,b)=>C.midiOf(a)-C.midiOf(b)).map(N).join(' · ');
  el.innerHTML=id.single?`<b>${esc(N(id.root))}</b> <span class="hint">nota sola</span>`:`<b>${esc(CN(id))}</b> ${esc(id.desc||'')} <span class="hint">· ${esc(ns)} · ${esc(id.tones.map(t=>C.lbl(t.l)).join(' '))}</span>`}
-function drawAll(){setTimeout(fabLabel,0);$('mqks').innerHTML=ksHtml();$('mqkey').innerHTML=keyStaff();
+function drawAll(){setTimeout(()=>{fabLabel();invLine()},0);temaListSafe();$('mqks').innerHTML=ksHtml();$('mqkey').innerHTML=keyStaff();
  $('mqkacc').innerHTML=[[-1,'♭ bemol'],[1,'♯ sostenido']].map(([a,l])=>`<button class="chip" data-ka="${a}" aria-pressed="${mq.kacc===a}">${l}</button>`).join('');$('mqstaff').innerHTML=staff();
  $('mqacc').innerHTML=[['k','Según llave'],['0','♮'],['1','♯'],['-1','♭']].map(([a,l])=>`<button class="chip" data-a="${a}" aria-pressed="${String(mq.acc)===a}">${l}</button>`).join('');
  nameLine();list();if(document.activeElement!==$('mqtema'))$('mqtema').value=mq.tema;$('mqtemas').innerHTML=temas().map(t=>`<option value="${esc(t)}">`).join('');if(!$('mqnum').value)$('mqnum').value=String(nextNum())}
+function temaListSafe(){try{temaList()}catch(e){}}
 function nextNum(){return cur().reduce((m,x)=>Math.max(m,+x.s.num||0),0)+1}
 function list(){const L=$('mqlist');const cs=cur();if(!cs.length){L.innerHTML=`<p class="hint" style="margin:0">Aún no hay acordes guardados en «${esc(mq.tema)}». Cada acorde queda con su tema, su número de compás y su nombre.</p>`;return}
  L.innerHTML=`<h3 style="margin:4px 0">Acordes de «${esc(mq.tema)}»</h3>`+cs.map(({s,i})=>{const id=C.identify(s.notes);return `<div class="mqitem${mq.edit===i?' on':''}"><button class="mqgo" data-i="${i}"><span class="mqn">${esc(s.num)}</span><b>${esc(CN(id))}</b>${s.label?' · '+esc(s.label):''}<small>${s.vo?esc(s.vo.inv+(s.vo.order?' · '+s.vo.order:'')+' · '+tabS(s.vo))+'<br>':''}${esc(id.desc||'')} · ${esc(s.notes.map(N).join(' '))}</small></button><button data-del="${i}" aria-label="Borrar">✕</button></div>`}).join('')}
@@ -1437,6 +1464,15 @@ const tabS=v=>v.fr.map(f=>f<0?'x':f).join(v.fr.some(f=>f>9)?'-':' ');
 const sameNotes=(a,b)=>a.length===b.length&&a.map(C.midiOf).sort().join()===b.map(C.midiOf).sort().join();
 function curVo(){try{if(st.preview)return null;const c=st.chords[st.sel];if(!c||c.id.single||!sameNotes(c.notes,mq.notes))return null;
  const I=INS(),v=curV(c,I);if(!v)return null;return{inst:I.k,mode:st.mode,fr:v.fr.slice(),inv:v.inv||'',order:v.order||'',tipo:v.tipo||'',mn:v.mn,mx:v.mx,barre:v.barre||null}}catch(e){return null}}
+function invLine(){const el=$('mqinv');if(!el)return;let v=null;try{v=curVo()}catch(e){}
+ if(mq.edit!==null&&!v){const sv=mq.saved[mq.edit];v=sv&&sv.vo}
+ el.innerHTML=v?`Se guarda en: <b>${esc(v.inv||'')}</b> · ${esc(tabS(v))} · ${esc((C.INST.find(i=>i.k===v.inst)||{}).n||'')}<br><span class="hint">Para cambiarla, elige otra inversión abajo (botones de inversión, ‹ › o las tarjetas de inversiones).</span>`:''}
+// una tarjeta de inversión del buscador también elige la inversión del acorde actual (si es el mismo acorde)
+function pickFromBusc(b){const B=st.bus;if(!B)return;const k=b.dataset.bv;let v=null;if(k[0]==='v')v=B.vs[+k.slice(1)];else if(k[0]==='n')v=B.an[+k.slice(1)];else{const [g,i]=k.slice(1).split('_');v=B.ss[+g]&&B.ss[+g].items[+i]}
+ const c=st.chords[st.sel];if(!v||!c||st.preview||c.id.single||B.I.k!==st.inst)return;
+ const I=INS(),pcs=x=>[...new Set(x)].sort().join();const vp=pcs(v.fr.map((f,i)=>f<0?null:(I.str[i][0]+f)%12).filter(x=>x!==null)),cp=pcs(c.id.tones.filter(t=>!t.missing).map(t=>t.pc));
+ if(vp!==cp)return;const key=v.fr.join();st.mode='full';const L=curList(c,I).list;let j=L.findIndex(x=>x.fr.join()===key);
+ if(j<0){c.own=Object.assign({},v);c.ownI=I.k;j=0}c._voDone=true;keepView(()=>{st.vi[ctxKey()+'_'+I.k+'_f']=j;render()});toast(`Inversión elegida: ${v.inv||''} · ${tabS(v)}`)}
 function syncVo(){if(mq.edit===null||st.preview)return;const sv=mq.saved[mq.edit],c=st.chords[st.sel];if(!sv||!c||c.id.single||!sameNotes(c.notes,sv.notes))return;
  const I=INS(),v=curV(c,I);if(!v)return;if(sv.vo&&sv.vo.inst===I.k&&sv.vo.fr.join()===v.fr.join())return;
  if(sv.vo&&!c._vo)return; // aún no se aplica la inversión guardada
@@ -1453,7 +1489,7 @@ function reorder(){const R=$('res');if(!R)return;const two=R.querySelector('.two
  const rest=[...R.children].filter(e=>e!==key&&e!==alts&&e!==two);
  R.classList.add('mqord');R.prepend(cp);cp.after(key);let last=key;if(alts){last.after(alts);last=alts}if(sp){last.after(sp);sp.style.marginTop='16px';last=sp}
  rest.forEach(e=>{R.append(e)});two.remove()}
-{const _r=render;render=function(){try{applyVo()}catch(e){console.error(e)}_r.apply(this,arguments);try{syncVo()}catch(e){console.error(e)}try{reorder()}catch(e){console.error(e)}}}
+{const _r=render;render=function(){try{applyVo()}catch(e){console.error(e)}_r.apply(this,arguments);try{syncVo()}catch(e){console.error(e)}try{invLine()}catch(e){}try{reorder()}catch(e){console.error(e)}}}
 function toggle(p){okc('');const L=((p+30)%7+7)%7,o=Math.floor((p+30)/7);const i=mq.notes.findIndex(n=>n.L===L&&n.o===o);
  if(i>=0)mq.notes.splice(i,1);else{const a=mq.acc==='k'?ksAlter(L,mq.ks):+mq.acc;const n={L,a,o,w:1};mq.notes.push(n);try{ac();pluck(C.midiOf(n),ctx.currentTime,.3,.996)}catch(e){}}
  changed()}
@@ -1526,9 +1562,9 @@ async function exportGp5(){if(!cur().length){toast('Guarda al menos un acorde en
 function loadAT(){return window.alphaTab?Promise.resolve(window.alphaTab):new Promise((ok,ko)=>{const s=document.createElement('script');s.src='alphaTab.min.js';s.onload=()=>ok(window.alphaTab);s.onerror=()=>ko(new Error('no se pudo cargar el lector'));document.head.appendChild(s)})}
 function noteOfMidi(m,ks){let sp=C.spellPc(((m%12)+12)%12);if(ks<0&&sp.a===1)sp={L:(sp.L+1)%7,a:-1};const n={L:sp.L,a:sp.a,o:0,w:1};n.o=Math.round((m-C.midiOf(n))/12);return n}
 function uniqueTema(t){if(!mq.saved.some(x=>x.tema===t))return t;let k=2;while(mq.saved.some(x=>x.tema===`${t} (${k})`))k++;return `${t} (${k})`}
-function adopt(tema,ks,km,acordes){tema=uniqueTema(tema||'Tema importado');mq.tema=tema;
+function adopt(tema,ks,km,acordes){tema=uniqueTema(tema||'Tema importado');if(mq.tema)mq.tk[mq.tema]=mq.km;mq.tema=tema;
  if(Array.isArray(km)){mq.km=km}else{const n=Math.abs(ks||0),a=ks>0?1:-1;mq.km=[];for(let i=0;i<n;i++)mq.km.push({p:(a>0?SHP:FLP)[i],a})}
- deriveKs();acordes.forEach(x=>{const it={tema,num:+x.num||1,label:x.label||'',notes:x.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))};if(x.vo&&Array.isArray(x.vo.fr))it.vo=x.vo;mq.saved.push(it)});
+ mq.tk[tema]=mq.km;deriveKs();acordes.forEach(x=>{const it={tema,num:+x.num||1,label:x.label||'',notes:x.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))};if(x.vo&&Array.isArray(x.vo.fr))it.vo=x.vo;mq.saved.push(it)});
  mq.edit=null;mq.notes=[];$('mqnum').value='';keep();drawAll();results(null);okk('');okc('');toast(`Abierto «${tema}»: ${acordes.length} acordes`);
  try{$('mqlist').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayBuffer());let h={};try{h=GP5.readHead(buf)}catch(e){}
@@ -1573,8 +1609,13 @@ function init(){
  $('mqclr').onclick=()=>{mq.notes=[];if(mq.edit!==null){mq.edit=null;$('mqsave').textContent='Guardar acorde';$('mqnum').value=String(nextNum());$('mqlabel').value=''}changed()};
  $('mqput').onclick=fromText;$('mqtxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText()}};
  $('mqsave').onclick=save;
- $('mqexp').onclick=exportGp5;$('mqwa').onclick=shareWA;$('mqprev').onclick=()=>step(-1);$('mqnext').onclick=()=>step(1);$('mqhear').onclick=hearNow;$('mqpdf').onclick=sharePdf;window.__mqPdf=pdfBytes;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
- $('mqtema').onchange=()=>{const t=$('mqtema').value.trim();if(!t||t===mq.tema)return;mq.tema=t;mq.edit=null;$('mqnum').value='';keep();drawAll();results(null)};
+ $('mqexp').onclick=exportGp5;$('mqwa').onclick=shareWA;document.addEventListener('click',e=>{const b=e.target.closest('#busc [data-bv]');if(b)try{pickFromBusc(b)}catch(er){console.error(er)}});$('mqprev').onclick=()=>step(-1);$('mqnext').onclick=()=>step(1);$('mqhear').onclick=hearNow;$('mqpdf').onclick=sharePdf;window.__mqPdf=pdfBytes;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
+ $('mqtema').onchange=()=>{const t=$('mqtema').value.trim();if(!t||t===mq.tema)return;
+  // si el tema actual está vacío (recién creado), solo se le pone nombre
+  if(!cur().length&&!temas().filter(x=>x!==mq.tema).includes(t)){const km=mq.km;mq.tema=t;mq.km=km;keep();drawAll();return}
+  switchTema(t)};
+ $('mqnew').onclick=newTema;
+ $('mqtlist').onclick=e=>{const d=e.target.closest('[data-deltema]'),g=e.target.closest('[data-tema]');if(d){delTema(d.dataset.deltema);return}if(g){$('mqtema').value=g.dataset.tema;switchTema(g.dataset.tema)}};
  $('mqlist').onclick=e=>{const g=e.target.closest('[data-i]'),d=e.target.closest('[data-del]');
   if(d){const i=+d.dataset.del;mq.saved.splice(i,1);if(mq.edit===i){mq.edit=null;mq.notes=[]}keep();drawAll();results(null);return}
   if(g)load(+g.dataset.i)};
@@ -1592,6 +1633,6 @@ if(sv.txt){const r=C.parseText(sv.txt);if(r.chords.length){analyse(r.chords)}els
 }
 </script>
 <script src="jszip.min.js" defer></script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{}))}</script>
 </body>
 </html>
