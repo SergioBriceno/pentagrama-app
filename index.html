@@ -1539,7 +1539,9 @@ async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayB
   adopt(sc.title||f.name.replace(/\.gp\d?$/i,''),Math.max(-7,Math.min(7,ks)),null,out)}
  catch(e){console.error(e);toast('No pude leer ese archivo .gp5')}}
 // ---------- botones flotantes: anterior / oír / siguiente
-function fabLabel(){const cs=cur(),k=cs.findIndex(x=>x.i===mq.edit);$('mqfabl').textContent=k>=0?`${k+1}/${cs.length} · ${CN(C.identify(cs[k].s.notes))}`:(cs.length?`${cs.length} acordes`:'')}
+function fabLabel(){const cs=cur(),k=cs.findIndex(x=>x.i===mq.edit);if(k<0){$('mqfabl').textContent=cs.length?`${cs.length} acordes`:'';return}
+ const sv=cs[k].s,same=cs.filter(x=>+x.s.num===+sv.num),pos=same.findIndex(x=>x.i===cs[k].i)+1;
+ $('mqfabl').textContent=`Compás ${sv.num}${same.length>1?'-'+pos:''} · ${CN(C.identify(sv.notes))}`}
 function step(d){const cs=cur();if(!cs.length){toast('Aún no hay acordes guardados en este tema');return}
  const k=cs.findIndex(x=>x.i===mq.edit);let n=k<0?(d>0?0:cs.length-1):k+d;if(n<0||n>=cs.length){toast(d>0?'Es el último acorde':'Es el primer acorde');return}
  // mantener la vista donde está (por ejemplo, el mástil): se ancla a un título visible de los resultados
