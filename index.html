@@ -1437,6 +1437,11 @@ const tabS=v=>v.fr.map(f=>f<0?'x':f).join(v.fr.some(f=>f>9)?'-':' ');
 const sameNotes=(a,b)=>a.length===b.length&&a.map(C.midiOf).sort().join()===b.map(C.midiOf).sort().join();
 function curVo(){try{if(st.preview)return null;const c=st.chords[st.sel];if(!c||c.id.single||!sameNotes(c.notes,mq.notes))return null;
  const I=INS(),v=curV(c,I);if(!v)return null;return{inst:I.k,mode:st.mode,fr:v.fr.slice(),inv:v.inv||'',order:v.order||'',tipo:v.tipo||'',mn:v.mn,mx:v.mx,barre:v.barre||null}}catch(e){return null}}
+function syncVo(){if(mq.edit===null||st.preview)return;const sv=mq.saved[mq.edit],c=st.chords[st.sel];if(!sv||!c||c.id.single||!sameNotes(c.notes,sv.notes))return;
+ const I=INS(),v=curV(c,I);if(!v)return;if(sv.vo&&sv.vo.inst===I.k&&sv.vo.fr.join()===v.fr.join())return;
+ if(sv.vo&&!c._vo)return; // aún no se aplica la inversión guardada
+ if(c._vo&&!c._voDone)return;
+ sv.vo={inst:I.k,mode:st.mode,fr:v.fr.slice(),inv:v.inv||'',order:v.order||'',tipo:v.tipo||'',mn:v.mn,mx:v.mx,barre:v.barre||null};c._vo=sv.vo;keep();setTimeout(()=>{list();fabLabel()},0)}
 function applyVo(){const c=st.chords[st.sel];if(st.preview||!c||!c._vo||c._voDone)return;c._voDone=true;const vo=c._vo,I=C.INST.find(i=>i.k===vo.inst);if(!I)return;
  if(vo.inst!==st.inst)return;const k=vo.fr.join();
  if(vo.mode==='sets'){const S=getS(c,I);const si=S.findIndex(x=>x.items.some(v=>v.fr.join()===k));if(si>=0){st.mode='sets';st.setI[I.k]=si;st.vi[ctxKey()+'_'+I.k+'_s'+si]=S[si].items.findIndex(v=>v.fr.join()===k);return}}
@@ -1448,7 +1453,7 @@ function reorder(){const R=$('res');if(!R)return;const two=R.querySelector('.two
  const rest=[...R.children].filter(e=>e!==key&&e!==alts&&e!==two);
  R.classList.add('mqord');R.prepend(cp);cp.after(key);let last=key;if(alts){last.after(alts);last=alts}if(sp){last.after(sp);sp.style.marginTop='16px';last=sp}
  rest.forEach(e=>{R.append(e)});two.remove()}
-{const _r=render;render=function(){try{applyVo()}catch(e){console.error(e)}_r.apply(this,arguments);try{reorder()}catch(e){console.error(e)}}}
+{const _r=render;render=function(){try{applyVo()}catch(e){console.error(e)}_r.apply(this,arguments);try{syncVo()}catch(e){console.error(e)}try{reorder()}catch(e){console.error(e)}}}
 function toggle(p){okc('');const L=((p+30)%7+7)%7,o=Math.floor((p+30)/7);const i=mq.notes.findIndex(n=>n.L===L&&n.o===o);
  if(i>=0)mq.notes.splice(i,1);else{const a=mq.acc==='k'?ksAlter(L,mq.ks):+mq.acc;const n={L,a,o,w:1};mq.notes.push(n);try{ac();pluck(C.midiOf(n),ctx.currentTime,.3,.996)}catch(e){}}
  changed()}
@@ -1487,10 +1492,10 @@ const fileName=t=>'Pentagrama-'+(String(t).normalize('NFD').replace(/[\u0300-\u0
 function buildGp5(){const cs=cur().map(x=>x.s);const max=cs.reduce((m,s)=>Math.max(m,+s.num||1),1);const DU={1:[1],2:[2,2],3:[2,4,4],4:[4,4,4,4]};
  const measures=[];for(let n=1;n<=max;n++){const here=cs.filter(s=>(+s.num||1)===n).slice(0,8);
   if(!here.length){measures.push({beats:[{dur:1,notes:[]}]});continue}
-  const d=DU[here.length]||here.map(()=>8);const beats=here.map((s,j)=>{const id=C.identify(s.notes);return{dur:d[j],text:ascii(id.single?N(id.root):CN(id)),notes:fretting(s.notes)}});
+  const d=DU[here.length]||here.map(()=>8);const beats=here.map((s,j)=>{const id=C.identify(s.notes);return{dur:d[j],text:ascii(id.single?N(id.root):CN(id)),notes:s.vo&&s.vo.inst==='gtr'&&s.vo.fr.length===6?s.vo.fr.map((f,i)=>[6-i,f]).filter(x=>x[1]>=0):fretting(s.notes)}});
   if(d===here.map(()=>8)||!DU[here.length]){const rest=8-here.length;for(let r=0;r<rest;r++)beats.push({dur:8,notes:[]})}
   const lab=here.map(s=>s.label).filter(Boolean)[0];measures.push({marker:lab?ascii(lab):'',beats})}
- const data={app:'Del pentagrama al acorde',v:1,tema:mq.tema,ks:mq.ks,km:mq.km,acordes:cs.map(s=>({num:s.num,label:s.label,notes:s.notes}))};
+ const data={app:'Del pentagrama al acorde',v:1,tema:mq.tema,ks:mq.ks,km:mq.km,acordes:cs.map(s=>Object.assign({num:s.num,label:s.label,notes:s.notes},s.vo?{vo:s.vo}:{}))};
  return GP5.write({title:mq.tema,subtitle:'Acordes',artist:'Del pentagrama al acorde',ks:mq.ks,tempo:80,notice:['Creado con la app Del pentagrama al acorde','PAC1:'+b64u(data)],measures})}
 // ---------- PDF para imprimir
 function pdfCards(){const out=[];for(const {s:sv} of cur()){const id=C.identify(sv.notes);if(id.single)continue;
@@ -1523,7 +1528,7 @@ function noteOfMidi(m,ks){let sp=C.spellPc(((m%12)+12)%12);if(ks<0&&sp.a===1)sp=
 function uniqueTema(t){if(!mq.saved.some(x=>x.tema===t))return t;let k=2;while(mq.saved.some(x=>x.tema===`${t} (${k})`))k++;return `${t} (${k})`}
 function adopt(tema,ks,km,acordes){tema=uniqueTema(tema||'Tema importado');mq.tema=tema;
  if(Array.isArray(km)){mq.km=km}else{const n=Math.abs(ks||0),a=ks>0?1:-1;mq.km=[];for(let i=0;i<n;i++)mq.km.push({p:(a>0?SHP:FLP)[i],a})}
- deriveKs();acordes.forEach(x=>mq.saved.push({tema,num:+x.num||1,label:x.label||'',notes:x.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))}));
+ deriveKs();acordes.forEach(x=>{const it={tema,num:+x.num||1,label:x.label||'',notes:x.notes.map(n=>({L:n.L,a:n.a,o:n.o,w:1}))};if(x.vo&&Array.isArray(x.vo.fr))it.vo=x.vo;mq.saved.push(it)});
  mq.edit=null;mq.notes=[];$('mqnum').value='';keep();drawAll();results(null);okk('');okc('');toast(`Abierto «${tema}»: ${acordes.length} acordes`);
  try{$('mqlist').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayBuffer());let h={};try{h=GP5.readHead(buf)}catch(e){}
