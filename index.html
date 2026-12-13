@@ -138,6 +138,13 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqsave input{min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-size:17px;width:100%}
 .mqsave input[type=number]{width:84px}
 .mqfile button{flex:1 1 150px}
+.mqfab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:8px}
+.mqfab button{width:42px;height:42px;min-width:42px;padding:0;border-radius:99px;font-size:22px;line-height:1;display:grid;place-items:center;background:#2a2e32;color:#fff;border:2px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.mqfab #mqhear{background:var(--acc);font-size:16px}
+.mqfab #mqfabl{background:#2a2e32;color:#fff;border-radius:99px;padding:5px 10px;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.45);max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mqfab #mqfabl:empty{display:none}
+body{padding-bottom:84px}
+#toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
 .mqwa{background:#25d366;color:#fff;border-color:#25d366;font-weight:700}
 #mqlist{display:grid;gap:6px}
 .mqitem{display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:12px;padding:6px 6px 6px 12px}
@@ -183,6 +190,12 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
   <button class="pri" id="mqsave">Guardar acorde</button>
  </div>
  <div id="mqlist"></div>
+ <div class="mqfab" id="mqfab" role="group" aria-label="Recorrer los acordes del tema">
+  <span id="mqfabl"></span>
+  <button id="mqprev" aria-label="Acorde anterior">‹</button>
+  <button id="mqhear" aria-label="Oír el acorde">▶</button>
+  <button id="mqnext" aria-label="Acorde siguiente">›</button>
+ </div>
  <div class="mqbar mqfile">
   <button class="pri" id="mqexp">Exportar tema (.gp5)</button>
   <button id="mqwa" class="mqwa">Compartir por WhatsApp</button>
@@ -1397,7 +1410,7 @@ function staff(){
 function nameLine(){const el=$('mqname');if(!mq.notes.length){el.innerHTML='<span class="hint">Toca las notas en el pentagrama o escribe el acorde.</span>';return}
  const id=C.identify(mq.notes);const ns=mq.notes.slice().sort((a,b)=>C.midiOf(a)-C.midiOf(b)).map(N).join(' · ');
  el.innerHTML=id.single?`<b>${esc(N(id.root))}</b> <span class="hint">nota sola</span>`:`<b>${esc(CN(id))}</b> ${esc(id.desc||'')} <span class="hint">· ${esc(ns)} · ${esc(id.tones.map(t=>C.lbl(t.l)).join(' '))}</span>`}
-function drawAll(){$('mqks').innerHTML=ksHtml();$('mqkey').innerHTML=keyStaff();
+function drawAll(){setTimeout(fabLabel,0);$('mqks').innerHTML=ksHtml();$('mqkey').innerHTML=keyStaff();
  $('mqkacc').innerHTML=[[-1,'♭ bemol'],[1,'♯ sostenido']].map(([a,l])=>`<button class="chip" data-ka="${a}" aria-pressed="${mq.kacc===a}">${l}</button>`).join('');$('mqstaff').innerHTML=staff();
  $('mqacc').innerHTML=[['k','Según llave'],['0','♮'],['1','♯'],['-1','♭']].map(([a,l])=>`<button class="chip" data-a="${a}" aria-pressed="${String(mq.acc)===a}">${l}</button>`).join('');
  nameLine();list();if(document.activeElement!==$('mqtema'))$('mqtema').value=mq.tema;$('mqtemas').innerHTML=temas().map(t=>`<option value="${esc(t)}">`).join('');if(!$('mqnum').value)$('mqnum').value=String(nextNum())}
@@ -1525,6 +1538,12 @@ async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayB
   if(!out.length){toast('El archivo no tiene notas para leer');return}
   adopt(sc.title||f.name.replace(/\.gp\d?$/i,''),Math.max(-7,Math.min(7,ks)),null,out)}
  catch(e){console.error(e);toast('No pude leer ese archivo .gp5')}}
+// ---------- botones flotantes: anterior / oír / siguiente
+function fabLabel(){const cs=cur(),k=cs.findIndex(x=>x.i===mq.edit);$('mqfabl').textContent=k>=0?`${k+1}/${cs.length} · ${CN(C.identify(cs[k].s.notes))}`:(cs.length?`${cs.length} acordes`:'')}
+function step(d){const cs=cur();if(!cs.length){toast('Aún no hay acordes guardados en este tema');return}
+ const k=cs.findIndex(x=>x.i===mq.edit);let n=k<0?(d>0?0:cs.length-1):k+d;if(n<0||n>=cs.length){toast(d>0?'Es el último acorde':'Es el primer acorde');return}
+ load(cs[n].i)}
+function hearNow(){const c=st.preview||st.chords[st.sel];if(!c){toast('No hay acorde para oír');return}try{const I=INS();if(c.id.single)hear(I,null,c.notes);else hear(I,curV(c,I),c.notes)}catch(e){console.error(e)}}
 function init(){
  $('mqstaff').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)toggle(+r.dataset.p)});
  $('mqkey').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)ktoggle(+r.dataset.k)});
@@ -1535,7 +1554,7 @@ function init(){
  $('mqclr').onclick=()=>{mq.notes=[];if(mq.edit!==null){mq.edit=null;$('mqsave').textContent='Guardar acorde';$('mqnum').value=String(nextNum());$('mqlabel').value=''}changed()};
  $('mqput').onclick=fromText;$('mqtxt').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fromText()}};
  $('mqsave').onclick=save;
- $('mqexp').onclick=exportGp5;$('mqwa').onclick=shareWA;$('mqpdf').onclick=sharePdf;window.__mqPdf=pdfBytes;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
+ $('mqexp').onclick=exportGp5;$('mqwa').onclick=shareWA;$('mqprev').onclick=()=>step(-1);$('mqnext').onclick=()=>step(1);$('mqhear').onclick=hearNow;$('mqpdf').onclick=sharePdf;window.__mqPdf=pdfBytes;$('mqimp').onclick=()=>$('mqfile').click();$('mqfile').onchange=e=>{const f=e.target.files[0];e.target.value='';importGp5(f)};
  $('mqtema').onchange=()=>{const t=$('mqtema').value.trim();if(!t||t===mq.tema)return;mq.tema=t;mq.edit=null;$('mqnum').value='';keep();drawAll();results(null)};
  $('mqlist').onclick=e=>{const g=e.target.closest('[data-i]'),d=e.target.closest('[data-del]');
   if(d){const i=+d.dataset.del;mq.saved.splice(i,1);if(mq.edit===i){mq.edit=null;mq.notes=[]}keep();drawAll();results(null);return}
