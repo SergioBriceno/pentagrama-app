@@ -129,7 +129,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqflash{animation:mqfl .9s ease-out}
 @keyframes mqfl{0%{box-shadow:0 0 0 6px #9fd8a8}100%{box-shadow:0 0 0 0 transparent}}
 #res.mqord .key{margin-top:22px}
-.mqstaff{background:#f4f5f1;color:#1f2326;border-radius:16px;height:52vh;min-height:330px;max-height:620px;display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mqstaff{background:#f4f5f1;color:#1f2326;border-radius:16px;height:60vh;min-height:390px;max-height:720px;display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .mqstaff svg{height:100%;width:100%;max-width:560px;display:block}
 .mqname{margin:0;font-size:20px;min-height:1.5em}.mqname b{color:var(--acc2);font-size:26px}
 #mqtxt{flex:1 1 200px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:18px}
@@ -200,7 +200,7 @@ body{padding-bottom:84px}
   <p class="mqinv" id="mqinv"></p>
   <div class="mqbtns"><button class="pri" id="mqsave">Guardar acorde</button><button id="mqnew">+ Nuevo tema</button></div>
   <div id="mqtlist" class="mqtlist"></div>
-  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">13-12 14:26 UTC</span></p>
+  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">13-12 16:11 UTC</span></p>
  </div>
  <div id="mqlist"></div>
  <div class="mqfab" id="mqfab" role="group" aria-label="Recorrer los acordes del tema">
@@ -1373,7 +1373,7 @@ let mq={ks:0,km:null,kacc:-1,tema:'',tk:{},notes:[],acc:'k',saved:[],edit:null};
 try{const s=JSON.parse(localStorage.getItem('pac-mq')||'null');if(s)mq={...mq,...s,notes:s.notes||[],edit:null}}catch(e){}
 const keep=()=>{try{if(mq.tema&&mq.tk)mq.tk[mq.tema]=mq.km;localStorage.setItem('pac-mq',JSON.stringify({ks:mq.ks,km:mq.km,kacc:mq.kacc,tema:mq.tema,tk:mq.tk,notes:mq.notes,acc:mq.acc,saved:mq.saved}))}catch(e){}};
 const SHP=[8,5,9,6,3,7,4],FLP=[4,7,3,6,2,5,1]; // pasos de la armadura en clave de sol
-const PMIN=-6,PMAX=14,VW=360,TOP=34,SP=20,VH=TOP*2+(PMAX-PMIN)*SP;
+const PMIN=-10,PMAX=14,VW=360,TOP=34,SP=20,VH=TOP*2+(PMAX-PMIN)*SP;
 const yOf=p=>TOP+(PMAX-p)*SP;
 const LOf=p=>((p+30)%7+7)%7;
 const ORD={'1':SHP.map(LOf),'-1':FLP.map(LOf)}; // letras en orden de armadura
