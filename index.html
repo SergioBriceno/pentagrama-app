@@ -1469,7 +1469,7 @@ function save(){if(!mq.notes.length){toast('Pon notas o escribe un acorde primer
  mq.saved.sort((a,b)=>a.tema===b.tema?a.num-b.num:0);const idx=mq.saved.indexOf(item);
  mq.edit=null;mq.notes=[];$('mqlabel').value='';$('mqnum').value=String(nextNum());$('mqsave').textContent='Guardar acorde';
  keep();drawAll();results(idx);toast('Guardado: compás '+num)}
-function load(i){const s=mq.saved[i];mq.edit=i;mq.notes=s.notes.map(n=>({...n}));$('mqnum').value=s.num;$('mqlabel').value=s.label||'';$('mqsave').textContent='Guardar cambios';drawAll();results(i);try{$('mqstaff').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+function load(i,keep){const s=mq.saved[i];mq.edit=i;mq.notes=s.notes.map(n=>({...n}));$('mqnum').value=s.num;$('mqlabel').value=s.label||'';$('mqsave').textContent='Guardar cambios';drawAll();results(i);if(!keep)try{$('mqstaff').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
 // ---------- exportar / abrir .gp5
 const TUN=[64,59,55,50,45,40]; // cuerda 1 (Mi agudo) a 6
 function fretting(notes){let ms=[...new Set(notes.map(C.midiOf))].sort((a,b)=>b-a);
@@ -1542,7 +1542,12 @@ async function importGp5(f){if(!f)return;const buf=new Uint8Array(await f.arrayB
 function fabLabel(){const cs=cur(),k=cs.findIndex(x=>x.i===mq.edit);$('mqfabl').textContent=k>=0?`${k+1}/${cs.length} · ${CN(C.identify(cs[k].s.notes))}`:(cs.length?`${cs.length} acordes`:'')}
 function step(d){const cs=cur();if(!cs.length){toast('Aún no hay acordes guardados en este tema');return}
  const k=cs.findIndex(x=>x.i===mq.edit);let n=k<0?(d>0?0:cs.length-1):k+d;if(n<0||n>=cs.length){toast(d>0?'Es el último acorde':'Es el primer acorde');return}
- load(cs[n].i)}
+ // mantener la vista donde está (por ejemplo, el mástil): se ancla a un título visible de los resultados
+ const sel='#res h2,#res h3,#res .neck,#res .dg';const els=[...document.querySelectorAll(sel)];let ai=-1,top=0;
+ for(let j=0;j<els.length;j++){const t=els[j].getBoundingClientRect().top;if(t<=innerHeight*.5){ai=j;top=t}else{if(ai<0){ai=j;top=t}break}}
+ const y0=scrollY,inRes=ai>=0&&$('res').getBoundingClientRect().top<innerHeight*.5;
+ load(cs[n].i,true);
+ const fix=()=>{if(inRes){const e2=[...document.querySelectorAll(sel)][ai];if(e2){scrollTo(0,scrollY+e2.getBoundingClientRect().top-top);return}}scrollTo(0,y0)};fix();requestAnimationFrame(fix)}
 function hearNow(){const c=st.preview||st.chords[st.sel];if(!c){toast('No hay acorde para oír');return}try{const I=INS();if(c.id.single)hear(I,null,c.notes);else hear(I,curV(c,I),c.notes)}catch(e){console.error(e)}}
 function init(){
  $('mqstaff').addEventListener('click',e=>{const r=e.target.closest('[data-p]');if(r)toggle(+r.dataset.p)});
