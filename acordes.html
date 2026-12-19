@@ -6,22 +6,21 @@
 /* VOICE: claro y práctico, como el cancionero que se deja abierto en el atril.
    IDEA: la tabla de acordes impresa de un método de guitarra, con diapasón de ébano.
    PICTURE: los diagramas grandes de la digitación elegida, que suenan al tocarlos.
-   COLOUR and TYPE: ébano #1d1a17, hueso #fbf8f1, trastes latón #c39a3e, tónica rojo #d93a26; Rubik.
+   COLOUR and TYPE: petróleo #09272D, marfil #F6EEDF, trastes y tónica cobre #C9552F; Rubik.
    LAYOUT: controles arriba, tres diagramas grandes, luego los 4 instrumentos y la tabla completa. */
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f1,#141210);--ink:light-dark(#1d1a17,#efe9dd);--mut:light-dark(#6d655b,#a59c8f);--card:light-dark(#fff,#1e1b18);--line:light-dark(#e4dccd,#3a342d);--eb:#1d1a17;--brass:#c39a3e;--root:#d93a26;--dot:light-dark(#1d1a17,#efe9dd);--dotT:light-dark(#fff,#1d1a17)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#F6EEDF;--ink:#09272D;--mut:#09272D;--card:#F6EEDF;--line:#09272D;--eb:#09272D;--brass:#C9552F;--root:#C9552F;--dot:#09272D;--dotT:#F6EEDF}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
-header{background:var(--eb);color:#fbf8f1}
+header{background:var(--eb);color:#F6EEDF}
 h1{font-size:clamp(30px,4.5vw,46px);line-height:1.05;margin:0 0 6px;font-weight:800;text-wrap:balance}
 h2{font-size:24px;margin:0 0 12px;line-height:1.2}
-header p{margin:0;color:#cfc6b6;max-width:70ch}
+header p{margin:0;color:#F6EEDF;max-width:70ch}
 .ctl{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
-.ctl button{font:inherit;font-size:16px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid #4a433b;background:transparent;color:#fbf8f1;cursor:pointer}
-.ctl button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:#1d1a17;font-weight:700}
+.ctl button{font:inherit;font-size:16px;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid #F6EEDF;background:transparent;color:#F6EEDF;cursor:pointer}
+.ctl button[aria-pressed=true]{background:#F6EEDF;border-color:#F6EEDF;color:#09272D;font-weight:700}
 .ctl button:focus-visible,.cell:focus-visible,.play:focus-visible{outline:3px solid var(--root);outline-offset:2px}
-.lab{font-size:13px;color:#a99f90;margin:14px 0 -6px}
+.lab{font-size:13px;color:#F6EEDF;margin:14px 0 -6px}
 .big{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
 .name{font-size:52px;font-weight:800;line-height:1}
 .info{color:var(--mut)}
@@ -29,9 +28,7 @@ header p{margin:0;color:#cfc6b6;max-width:70ch}
 .v{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
 .v svg{width:100%;max-width:240px;height:auto;display:block;margin:0 auto}
 .v .t{font-size:14px;color:var(--mut);margin-top:6px}
-.play{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--eb);color:#fbf8f1;cursor:pointer;margin-top:8px}
-:root[data-theme=dark] .play{background:var(--brass);color:#1d1a17}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .play{background:var(--brass);color:#1d1a17}}
+.play{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--eb);color:#F6EEDF;cursor:pointer;margin-top:8px}
 .cmp{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .cmp .v svg{max-width:170px}
 .grid{overflow-x:auto}
@@ -40,13 +37,14 @@ th{font-size:14px;color:var(--mut);font-weight:500;padding:6px;text-align:center
 td{padding:4px;text-align:center;border-top:1px solid var(--line)}
 th.r{font-size:18px;color:var(--ink);font-weight:700}
 .cell{display:block;width:100%;background:none;border:0;padding:4px;border-radius:8px;cursor:pointer;color:inherit}
-.cell svg{width:78px;height:auto}.cell.on{background:light-dark(#f1e6cc,#3a3020)}
+.cell svg{width:78px;height:auto}.cell.on{background:transparent;box-shadow:inset 0 0 0 2px #C9552F}
 .notes{columns:2 320px;color:var(--ink)}.notes li{margin-bottom:6px;break-inside:avoid}
 code{background:var(--card);border:1px solid var(--line);padding:0 5px;border-radius:5px}
 .copy{font:inherit;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 footer{color:var(--mut);font-size:14px}
 @media(max-width:600px){.name{font-size:40px}.vs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.v{padding:8px}}
-</style></head><body><p style="margin:0;padding:10px 16px;font:15px system-ui;background:#2a2e32"><a href="./" style="color:#f07a35">‹ Volver a Del pentagrama al acorde</a></p>
+h1,.name{color:var(--root)}
+</style></head><body><p style="margin:0;padding:10px 16px;font:15px system-ui;background:#09272D"><a href="./" style="color:#F6EEDF">‹ Volver a Del pentagrama al acorde</a></p>
 <header class="band"><div class="wrap">
 <h1>Biblioteca de acordes</h1>
 <p>Guitarra, charango, tiple colombiano y cuatro venezolano: 7 tipos de acorde en las 12 tonalidades, con hasta tres digitaciones cada uno. Toca un diagrama para escucharlo.</p>
@@ -104,7 +102,7 @@ function diagram(ins,v,root,q,small){
     if(f===null)g+=`<text x="${x(i)}" y="${cy+4}" text-anchor="middle" font-size="${small?11:18}" fill="var(--mut)">×</text>`;
     else if(f===0)g+=`<circle cx="${x(i)}" cy="${cy}" r="${small?3.5:8}" fill="none" stroke="${isR?'var(--root)':'var(--ink)'}" stroke-width="${small?1.3:2}"/>`;
     else{const y=top+(f-start+0.5)*fh;g+=`<circle cx="${x(i)}" cy="${y}" r="${small?5.5:13}" fill="${isR?'var(--root)':'var(--dot)'}"/>`;
-      if(!small)g+=`<text x="${x(i)}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${isR?'#fff':'var(--dotT)'}">${IV[(pc-rootPc+12)%12]||''}</text>`}
+      if(!small)g+=`<text x="${x(i)}" y="${y+4.5}" text-anchor="middle" font-size="12" font-weight="700" fill="${isR?'#F6EEDF':'var(--dotT)'}">${IV[(pc-rootPc+12)%12]||''}</text>`}
     if(!small){const nn=pc===null?'':NOTES[pc];g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">${nn}</text>`}
   });
   return g+'</svg>';

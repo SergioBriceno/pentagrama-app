@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2a2e32">
+<meta name="theme-color" content="#F6EEDF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon/icon-180.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon/icon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Pentagrama">
 <title>Del pentagrama al acorde</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -17,12 +17,11 @@
 /* VOICE: cálido y artesanal, un maestro de música que explica con paciencia.
    IDEA: la página de un cancionero latinoamericano: foto del pentagrama arriba, mástiles abajo.
    PICTURE: el mástil completo del instrumento con el acorde marcado, junto a la escala de la canción.
-   COLOUR and TYPE: fondo gris, letras blanco invierno, títulos y elementos clave en naranja; Alegreya + Alegreya Sans.
+   COLOUR and TYPE: paleta Cobre de tres colores: marfil #F6EEDF, petróleo #09272D y cobre #C9552F; Alegreya + Alegreya Sans.
    LAYOUT: móvil primero: pasos 1 y 2 con cámara, tonalidad grande, luego mástil del acorde y escala en paralelo. */
-:root{color-scheme:dark;
---bg:#33383d;--paper:#3c4247;--ink:#f4f5f1;--mute:#bfc4c8;
---gray:#2a2e32;--wood:#2a2e32;--wood2:#2f3439;--woodink:#f4f5f1;--line:#565d63;
---acc:#f07a35;--acc2:#ff9a5c;--hot:#f4f5f1;--card:#464c52;--dot:#f4f5f1;--dotink:#2f3439}
+:root{--fondo:#F6EEDF;--titulo:#C9552F;--sub:#09272D;--txt:#09272D;--btn:#09272D;--btnt:#F6EEDF;--ac:#C9552F;--papel:#F6EEDF;--tinta:#09272D}main .band>.in{--fondo:#09272D;--titulo:#C9552F;--sub:#F6EEDF;--txt:#F6EEDF;--btn:#F6EEDF;--btnt:#09272D;--ac:#C9552F;--papel:#F6EEDF;--tinta:#09272D}
+:root{color-scheme:light}
+:root,main .band>.in{--bg:var(--fondo);--paper:var(--fondo);--card:var(--fondo);--gray:var(--fondo);--wood:var(--fondo);--wood2:var(--fondo);--ink:var(--txt);--woodink:var(--txt);--mute:var(--txt);--hot:var(--txt);--line:var(--txt);--acc:var(--btn);--acc2:var(--txt);--dot:var(--fondo);--dotink:var(--txt)}
 :root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
@@ -35,30 +34,30 @@ button,select,input,textarea{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--btnt)}
 select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hint{font-size:14px;color:var(--mute)}.wood .hint{color:#e9ebe7}
+.hint{font-size:14px;color:var(--mute)}.wood .hint{color:var(--txt)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{min-height:44px;border-radius:99px;padding:0 16px;font-size:16px}
-.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
-.wood .chip{background:transparent;color:var(--woodink);border-color:#ffffff60}.wood .chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--btnt);border-color:var(--acc)}
+.wood .chip{background:transparent;color:var(--woodink);border-color:var(--btnt)fff60}.wood .chip[aria-pressed=true]{background:var(--acc);color:var(--btnt);border-color:var(--acc)}
 .steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;margin-top:18px}
 .step{background:var(--paper);color:var(--woodink);box-shadow:0 10px 24px -12px #0006;border-radius:16px;padding:14px;display:grid;gap:10px;align-content:start}
-.step h3{display:flex;gap:10px;align-items:center}.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:99px;background:var(--acc);color:#fff;font-size:17px;flex:none}
-.shot{position:relative;display:grid;place-items:center;min-height:150px;border:2px dashed #ffffff60;border-radius:12px;cursor:pointer;overflow:hidden;text-align:center;padding:12px;color:#e3d2c6}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#f4f5f1}
+.step h3{display:flex;gap:10px;align-items:center}.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:99px;background:var(--acc);color:var(--btnt);font-size:17px;flex:none}
+.shot{position:relative;display:grid;place-items:center;min-height:150px;border:2px dashed var(--txt);border-radius:12px;cursor:pointer;overflow:hidden;text-align:center;padding:12px;color:var(--txt)}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--papel)}
 .shot input{position:absolute;opacity:0;width:1px;height:1px}
 .shot b{font-size:18px;color:var(--woodink)}
 .shot.small{min-height:110px}
-.wood select{background:#f4f5f1;color:#2f3439;border-color:transparent}
+.wood select{background:var(--papel);color:var(--tinta);border-color:transparent}
 .status{min-height:1.4em;margin:12px 0 0;font-size:15px;color:var(--acc2);font-weight:500}
-details.more{margin-top:14px;border-top:1px solid #ffffff30;padding-top:10px}
+details.more{margin-top:14px;border-top:1px solid var(--txt);padding-top:10px}
 details summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
-textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid #ffffff40;background:#f4f5f1;color:#2f3439;padding:12px;resize:vertical}
+textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid var(--txt);background:var(--papel);color:var(--tinta);padding:12px;resize:vertical}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0}
-.tabs button{background:transparent;color:var(--woodink);border:1px solid #ffffff40}.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff;--x:var(--wood)}
-.staffbox{background:#f4f5f1;border-radius:10px;color:#2f3439}.staffbox svg{display:block;width:100%;height:auto;max-height:230px}
+.tabs button{background:transparent;color:var(--woodink);border:1px solid var(--txt)}.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--btnt);--x:var(--wood)}
+.staffbox{background:var(--papel);border-radius:10px;color:var(--tinta)}.staffbox svg{display:block;width:100%;height:auto;max-height:230px}
 .key{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end;padding-bottom:18px;border-bottom:1px solid var(--line)}
 .keyname{color:var(--acc);font-family:Alegreya,serif;font-weight:700;font-size:clamp(40px,8vw,76px);line-height:1}
 .keyname small{display:block;font-size:clamp(20px,3.4vw,28px);color:var(--acc2);margin-top:4px}
@@ -67,9 +66,9 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid #ffffff4
 .pc{flex:none;scroll-snap-align:start;min-width:96px;text-align:left;padding:8px 12px;border-radius:12px;height:auto;display:grid;gap:0}
 .pc b{font-family:Alegreya,serif;font-size:22px;line-height:1.15}.pc small{color:var(--mute);font-size:13px}
 .pc[aria-current=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
-.pc.playing{background:var(--acc);color:#fff}.pc.playing small{color:#e8fffe}
-.badge{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:#5a4135;color:var(--acc2);font-weight:700}
-.badge.warn{background:#565d63;color:var(--ink)}
+.pc.playing{background:var(--acc);color:var(--btnt)}.pc.playing small{color:var(--btnt)}
+.badge{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--btn);color:var(--btnt);font-weight:700}
+.badge.warn{background:var(--fondo);box-shadow:inset 0 0 0 1px var(--txt);color:var(--ink)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);margin-top:20px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;display:grid;gap:12px;align-content:start}
 .big{color:var(--acc);font-family:Alegreya,serif;font-size:clamp(44px,8vw,72px);line-height:1;font-weight:700}
@@ -82,7 +81,7 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:1px solid #ffffff4
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.neck{min-width:720px}.neck svg{display:block;width:100%;height:auto}
 .deg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 .deg button{height:auto;padding:6px;display:grid;gap:0;text-align:center}.deg i{font-style:normal;color:var(--mute);font-size:13px}.deg b{font-size:17px}
-.deg button.used{border-color:var(--acc);background:#5a4135}
+.deg button.used{border-color:var(--acc);background:var(--btn);color:var(--btnt)}
 .deg button[aria-current=true]{box-shadow:0 0 0 2px var(--acc)}
 .notes{font-size:20px;font-family:Alegreya,serif}
 .others{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
@@ -91,11 +90,11 @@ table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;p
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .ksaved{margin:0;font-size:15px;color:var(--acc2)}.ksaved button{min-height:36px;margin-left:6px;font-size:14px}
-.veil{position:absolute;left:0;right:0;height:20%;background:#2a2e32cc;pointer-events:none}
+.veil{position:absolute;left:0;right:0;height:20%;background:var(--fondo);pointer-events:none}
 .mus{font-family:"Noto Music",serif}
 main .band>.in{background:var(--paper);border-radius:22px;padding:clamp(16px,3vw,32px);box-shadow:0 18px 40px -22px #0007}
 main .band{padding-top:0}main .band:first-child{padding-top:clamp(20px,4vw,48px)}
-.shot{color:#dfe2de}.step .hint{color:#c9ccc8}
+.shot{color:var(--txt)}.step .hint{color:var(--txt)}
 .empty{padding:28px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
 @media(max-width:900px){.two,.steps{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.key{grid-template-columns:minmax(0,1fr)}.dg{grid-template-columns:minmax(0,140px) minmax(0,1fr)}
@@ -117,7 +116,7 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mq{margin-top:14px;display:grid;gap:10px}
 .mqbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .mqh{margin:6px 0 0;font-size:20px}
-.mqkey{background:var(--acc);color:#fff;border-radius:16px;height:24vh;min-height:170px;max-height:300px;display:flex;justify-content:center}
+.mqkey{background:var(--acc);color:var(--btnt);border-radius:16px;height:24vh;min-height:170px;max-height:300px;display:flex;justify-content:center}
 .mqkey svg{height:100%;width:100%;max-width:560px;display:block}
 .mqks{margin:0;font-size:18px;font-weight:600}.mqks .warn{display:block;color:var(--acc2);font-weight:400;font-size:15px}
 .mqkey{touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -125,11 +124,11 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqre{width:52px;height:52px;min-width:52px;border-radius:99px;font-size:28px;line-height:1;padding:0;display:grid;place-items:center;background:var(--card);color:var(--acc);border:2px solid var(--acc)}
 .mqre.spin{animation:mqspin .6s ease-out}
 @keyframes mqspin{to{transform:rotate(360deg)}}
-.mqok{margin:-4px 0 0;min-height:0;font-size:15px;color:#9fd8a8}.mqok:empty{display:none}
+.mqok{margin:-4px 0 0;min-height:0;font-size:15px;color:var(--txt)}.mqok:empty{display:none}
 .mqflash{animation:mqfl .9s ease-out}
-@keyframes mqfl{0%{box-shadow:0 0 0 6px #9fd8a8}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes mqfl{0%{box-shadow:0 0 0 6px var(--txt)}100%{box-shadow:0 0 0 0 transparent}}
 #res.mqord .key{margin-top:22px}
-.mqstaff{background:#f4f5f1;color:#1f2326;border-radius:16px;height:60vh;min-height:390px;max-height:720px;display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mqstaff{background:var(--papel);color:var(--tinta);border-radius:16px;height:60vh;min-height:390px;max-height:720px;display:flex;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .mqstaff svg{height:100%;width:100%;max-width:560px;display:block}
 .mqname{margin:0;font-size:20px;min-height:1.5em}.mqname b{color:var(--acc2);font-size:26px}
 #mqtxt{flex:1 1 200px;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font-size:18px}
@@ -146,22 +145,28 @@ body{padding-bottom:env(safe-area-inset-bottom)}header.band{padding-top:max(env(
 .mqt button.go[aria-current=true]{outline:2px solid var(--acc)}
 .mqt button.go small{color:var(--mute);margin-left:6px}
 .mqt button.del{min-height:34px;font-size:13px;padding:0 10px;border-radius:8px}
-.mqt button.del.sure{background:#b3432a;color:#fff;border-color:#b3432a}
+.mqt button.del.sure{background:var(--titulo);color:var(--btnt);border-color:var(--titulo)}
 .mqfile button{flex:1 1 150px}
 .mqfab{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;display:flex;align-items:center;gap:8px}
-.mqfab button{width:42px;height:42px;min-width:42px;padding:0;border-radius:99px;font-size:22px;line-height:1;display:grid;place-items:center;background:#2a2e32;color:#fff;border:2px solid var(--acc);box-shadow:0 3px 10px rgba(0,0,0,.45)}
+.mqfab button{width:42px;height:42px;min-width:42px;padding:0;border-radius:99px;font-size:22px;line-height:1;display:grid;place-items:center;background:var(--btn);color:var(--btnt);border:2px solid var(--acc);box-shadow:0 3px 10px rgba(9,39,45,.45)}
 .mqfab #mqhear{background:var(--acc);font-size:16px}
-.mqfab #mqfabl{background:#2a2e32;color:#fff;border-radius:99px;padding:5px 10px;font-size:13px;box-shadow:0 3px 10px rgba(0,0,0,.45);max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mqfab #mqfabl{background:var(--btn);color:var(--btnt);border-radius:99px;padding:5px 10px;font-size:13px;box-shadow:0 3px 10px rgba(9,39,45,.45);max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mqfab #mqfabl:empty{display:none}
 body{padding-bottom:84px}
 #toast{bottom:calc(76px + env(safe-area-inset-bottom))!important}
-.mqwa{background:#25d366;color:#fff;border-color:#25d366;font-weight:700}
+.mqwa{background:var(--btn);color:var(--btnt);border-color:var(--btn);font-weight:700}
 #mqlist{display:grid;gap:6px}
 .mqitem{display:flex;gap:8px;align-items:center;background:var(--paper);border-radius:12px;padding:6px 6px 6px 12px}
 .mqitem.on{outline:3px solid var(--acc)}
 .mqitem button.mqgo{flex:1;text-align:start;background:none;border:0;padding:4px 0;min-height:44px;line-height:1.25}
 .mqitem small{display:block;color:var(--mute);font-size:13px}
-.mqitem .mqn{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:99px;background:var(--acc);color:#fff;font-weight:700;margin-right:8px;float:left}
+.mqitem .mqn{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:99px;background:var(--acc);color:var(--btnt);font-weight:700;margin-right:8px;float:left}
+
+main .band>.in{color:var(--txt)}.mqstaff,.mqkey{border:2px solid var(--txt)}input::placeholder{color:currentColor;opacity:.75}h1,.keyname,.big,.mqname b{color:var(--titulo)}h2,h3{color:var(--sub)}a{color:var(--txt)}
+.mqre{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.deg button.used i,.pc.playing b{color:inherit}
+main .band>.in,.step,.bcard,.mqsave,.mqitem,.panel{border:2px solid var(--ac);box-shadow:none}
+.wood select{border:1px solid var(--txt)}.mqfab button{border-color:var(--ac)}.mqfab #mqhear{background:var(--ac)}.mqfab #mqfabl{border:2px solid var(--ac)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -200,7 +205,7 @@ body{padding-bottom:84px}
   <p class="mqinv" id="mqinv"></p>
   <div class="mqbtns"><button class="pri" id="mqsave">Guardar acorde</button><button id="mqnew">+ Nuevo tema</button></div>
   <div id="mqtlist" class="mqtlist"></div>
-  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">13-12 16:39 UTC</span></p>
+  <p class="hint" style="flex:1 1 100%;margin:0;font-size:12px">Versión de la app: <span id="mqv">19-12 17:05 UTC</span></p>
  </div>
  <div id="mqlist"></div>
  <div class="mqfab" id="mqfab" role="group" aria-label="Recorrer los acordes del tema">
@@ -318,7 +323,7 @@ body{padding-bottom:84px}
 
 <section class="band" id="busc">
  <div class="in">
-  <h2><span class="num" style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:99px;background:var(--acc);color:#fff;font-size:19px;vertical-align:middle;margin-right:8px">3</span>Buscador de acordes</h2>
+  <h2><span class="num" style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:99px;background:var(--acc);color:var(--btnt);font-size:19px;vertical-align:middle;margin-right:8px">3</span>Buscador de acordes</h2>
   <p class="hint" style="margin:6px 0 12px">Escribe un acorde (Cm7, Re7M, F#Ø, Sib13, G/B) o elige la nota y el tipo en el listado completo. Verás sus notas, digitaciones, inversiones, relativos, sustituciones y en qué tonalidades aparece.</p>
   <div class="row"><input id="bq" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ej.: Am7, Do7M, Bb13, G/B" aria-label="Buscar acorde" style="flex:1 1 220px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px"><button class="pri" id="bqgo">Buscar</button></div>
   <p class="status" id="bqmsg" role="status" style="margin:6px 0"></p>
@@ -611,7 +616,7 @@ function staffSVG(notes,{clef='G',w=240,interactive=false}={}){
   shift=(d-lastD===1)&&!shift;lastD=d;const x=cx+(shift?13:0),yy=y(d);
   for(let k=bd-2;k>=d;k-=2)s+=`<line x1="${cx-12}" x2="${cx+24}" y1="${y(k)}" y2="${y(k)}" stroke="currentColor"/>`;
   for(let k=bd+10;k<=d;k+=2)s+=`<line x1="${cx-12}" x2="${cx+24}" y1="${y(k)}" y2="${y(k)}" stroke="currentColor"/>`;
-  s+=`<ellipse cx="${x}" cy="${yy}" rx="7" ry="5.2" transform="rotate(-20 ${x} ${yy})" fill="none" stroke="${n.doubt?'#e8672a':'currentColor'}" stroke-width="2.2"/>`;
+  s+=`<ellipse cx="${x}" cy="${yy}" rx="7" ry="5.2" transform="rotate(-20 ${x} ${yy})" fill="none" stroke="currentColor" ${n.doubt?'stroke-dasharray="3 2"':''} stroke-width="2.2"/>`;
   if(n.a)s+=`<text x="${cx-26}" y="${yy+6}" font-size="18" fill="currentColor">${C.accS(n.a)}</text>`;
  }
  if(interactive)for(let d=bd-6;d<=bd+14;d++)s+=`<rect data-d="${d}" x="60" y="${y(d)-step/2}" width="${w-70}" height="${step}" fill="transparent" style="cursor:pointer"/>`;
@@ -630,7 +635,7 @@ function diagram(inst,v,id,small){
   if(f<0){s+=`<text x="${x}" y="${T-11}" font-size="16" text-anchor="middle" fill="currentColor">×</text>`;return}
   const pc=(inst.str[i][0]+f)%12,isR=pc===rp,lab=esc(pcName[pc]||'');
   if(f===0){s+=`<circle cx="${x}" cy="${T-16}" r="7" fill="none" stroke="currentColor" stroke-width="1.6"/>`;if(!small)s+=`<text x="${x}" y="${T+nf*gy+16}" font-size="11" text-anchor="middle" fill="currentColor">${lab}</text>`}
-  else{const yy=T+(f-base+.5)*gy;s+=`<circle cx="${x}" cy="${yy}" r="12" fill="${isR?'var(--acc)':'var(--dot)'}"/>`+(small?'':`<text x="${x}" y="${yy+4}" font-size="${lab.length>3?8.5:10.5}" font-weight="700" text-anchor="middle" fill="${isR?'#fff':'var(--dotink)'}">${lab}</text>`)}
+  else{const yy=T+(f-base+.5)*gy;s+=`<circle cx="${x}" cy="${yy}" r="12" fill="${isR?'var(--acc)':'var(--dot)'}" stroke="${isR?'var(--acc)':'var(--txt)'}" stroke-width="1.6"/>`+(small?'':`<text x="${x}" y="${yy+4}" font-size="${lab.length>3?8.5:10.5}" font-weight="700" text-anchor="middle" fill="${isR?'var(--btnt)':'var(--dotink)'}">${lab}</text>`)}
  });
  return s+'</svg>';
 }
@@ -638,17 +643,17 @@ const tabStr=v=>v.fr.map(f=>f<0?'x':f).join(v.fr.some(f=>f>9)?'-':' ');
 // full neck: marks = {pc:label}, voicing optional
 function neck(I,marks,rootPc,v,inter){
  const S=I.str.map((s,i)=>({s,i})).reverse(),F=15,L=56,gx=46,gy=32,T=24,W=L+gx*F+14,H=T+gy*(S.length-1)+40;
- let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mástil de ${esc(I.n)}"><rect x="${L}" y="${T-14}" width="${gx*F}" height="${gy*(S.length-1)+28}" fill="#24282b" rx="4"/>`;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mástil de ${esc(I.n)}"><rect x="${L}" y="${T-14}" width="${gx*F}" height="${gy*(S.length-1)+28}" fill="var(--fondo)" stroke="var(--txt)" rx="4"/>`;
  if(v){const fd=v.fr.filter(f=>f>0);if(fd.length){const a=Math.min(...fd),b=Math.max(...fd);s+=`<rect x="${L+(a-1)*gx+2}" y="${T-14}" width="${(b-a+1)*gx-4}" height="${gy*(S.length-1)+28}" fill="var(--acc)" opacity=".28" rx="6"/>`}}
- for(const f of [3,5,7,9,15])s+=`<circle cx="${L+f*gx-gx/2}" cy="${T+gy*(S.length-1)/2}" r="5" fill="#f4f5f1" opacity=".35"/>`;
- s+=`<circle cx="${L+12*gx-gx/2}" cy="${T+gy*(S.length-1)/2-gy/2}" r="5" fill="#f4f5f1" opacity=".35"/><circle cx="${L+12*gx-gx/2}" cy="${T+gy*(S.length-1)/2+gy/2}" r="5" fill="#f4f5f1" opacity=".35"/>`;
- for(let f=0;f<=F;f++){const x=L+f*gx;s+=`<line x1="${x}" x2="${x}" y1="${T-14}" y2="${T+gy*(S.length-1)+14}" stroke="#c9ccc8" stroke-width="${f?1.6:6}"/>`;if(f&&[1,3,5,7,9,12,15].includes(f))s+=`<text x="${x-gx/2}" y="${H-6}" font-size="13" text-anchor="middle" fill="currentColor">${f}</text>`}
+ for(const f of [3,5,7,9,15])s+=`<circle cx="${L+f*gx-gx/2}" cy="${T+gy*(S.length-1)/2}" r="5" fill="var(--txt)" opacity=".35"/>`;
+ s+=`<circle cx="${L+12*gx-gx/2}" cy="${T+gy*(S.length-1)/2-gy/2}" r="5" fill="var(--txt)" opacity=".35"/><circle cx="${L+12*gx-gx/2}" cy="${T+gy*(S.length-1)/2+gy/2}" r="5" fill="var(--txt)" opacity=".35"/>`;
+ for(let f=0;f<=F;f++){const x=L+f*gx;s+=`<line x1="${x}" x2="${x}" y1="${T-14}" y2="${T+gy*(S.length-1)+14}" stroke="var(--txt)" stroke-width="${f?1.6:6}"/>`;if(f&&[1,3,5,7,9,12,15].includes(f))s+=`<text x="${x-gx/2}" y="${H-6}" font-size="13" text-anchor="middle" fill="currentColor">${f}</text>`}
  S.forEach(({s:str,i},r)=>{const y=T+r*gy;const open=str[0]%12;
-  s+=`<line x1="${L}" x2="${L+gx*F}" y1="${y}" y2="${y}" stroke="#f4f5f1" stroke-width="${str.length>1?2.6:1.5}"/><text x="${L-40}" y="${y+5}" font-size="13" text-anchor="middle" fill="currentColor">${esc(N(C.spellPc(open)))}</text>`;
+  s+=`<line x1="${L}" x2="${L+gx*F}" y1="${y}" y2="${y}" stroke="var(--txt)" stroke-width="${str.length>1?2.6:1.5}"/><text x="${L-40}" y="${y+5}" font-size="13" text-anchor="middle" fill="currentColor">${esc(N(C.spellPc(open)))}</text>`;
   for(let f=0;f<=F;f++){const pc=(str[0]+f)%12;const lab=marks[pc];if(lab===undefined)continue;
    const x=f?L+f*gx-gx/2:L-16,isR=pc===rootPc,on=v?v.fr[i]===f:true,faint=v&&!on;
-   if(faint){s+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${isR?'var(--acc)':'#dfe2de'}" stroke-width="1.6" opacity=".75"/>`;continue}
-   s+=`<circle cx="${x}" cy="${y}" r="${v?13:12}" fill="${isR?'var(--acc)':'#f4f5f1'}" stroke="${isR?'#fff':'#2f3439'}" stroke-width="${v?2:1}"/><text x="${x}" y="${y+4}" font-size="${lab.length>3?8.5:10.5}" font-weight="700" text-anchor="middle" fill="${isR?'#fff':'#2f3439'}">${esc(lab)}</text>`}
+   if(faint){s+=`<circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${isR?'var(--titulo)':'var(--txt)'}" stroke-width="1.6" opacity=".75"/>`;continue}
+   s+=`<circle cx="${x}" cy="${y}" r="${v?13:12}" fill="${isR?'var(--acc)':'var(--fondo)'}" stroke="var(--txt)" stroke-width="${v?2.4:1.4}"/><text x="${x}" y="${y+4}" font-size="${lab.length>3?8.5:10.5}" font-weight="700" text-anchor="middle" fill="${isR?'var(--btnt)':'var(--txt)'}">${esc(lab)}</text>`}
  });
  if(inter)S.forEach(({i},r)=>{const y=T+r*gy;for(let f=0;f<=F;f++){const x0=f?L+(f-1)*gx:L-34;s+=`<rect data-bs="${i}" data-bf="${f}" x="${x0}" y="${y-gy/2}" width="${f?gx:32}" height="${gy}" fill="transparent" style="cursor:pointer"/>`}});
  return s+'</svg>'}
@@ -1104,7 +1109,7 @@ function sameChord(w,ns){const sym=String(w).trim().split(/\s+/)[0];const mm=sym
  const id=C.identify(ns);if(id.single)return true;const rp=C.pcOf('CDEFGAB'.indexOf(mm[1].toUpperCase()),mm[2]==='#'?1:mm[2]==='b'?-1:0);
  const minorW=/^m(?!aj)/.test(mm[3]);return rp===C.pcOf(id.root.L,id.root.a)&&minorW===C.isMinorQ(id.s)}
 function showRead(){const R=st.lastRead;if(!R){$('readv').innerHTML='';return}
- $('readv').innerHTML=`<p class="hint" style="margin:0 0 6px">Así leí tu foto (las notas dudosas en naranja). Toca un acorde para corregirlo en el pentagrama digital.</p><div class="prog">${R.groups.map((g,i)=>`<div class="staffbox" style="flex:none;width:150px">${staffSVG(g,{clef:avg(g)<57?'F':'G',w:200})}<div style="text-align:center;font-size:13px;padding-bottom:4px;color:#2f3439">${i+1}. ${esc(g.map(n=>N(n)+(n.doubt?'?':'')).join(' '))}</div></div>`).join('')}</div>`}
+ $('readv').innerHTML=`<p class="hint" style="margin:0 0 6px">Así leí tu foto (las notas dudosas con línea cortada). Toca un acorde para corregirlo en el pentagrama digital.</p><div class="prog">${R.groups.map((g,i)=>`<div class="staffbox" style="flex:none;width:150px">${staffSVG(g,{clef:avg(g)<57?'F':'G',w:200})}<div style="text-align:center;font-size:13px;padding-bottom:4px;color:var(--tinta)">${i+1}. ${esc(g.map(n=>N(n)+(n.doubt?'?':'')).join(' '))}</div></div>`).join('')}</div>`}
 $('read2').onclick=async()=>{const b=$('read2');b.disabled=true;status('Leyendo la clave y la armadura…');
  const p=`La imagen es un primer plano del inicio de un pentagrama. Identifica la clave y la armadura (sostenidos o bemoles junto a la clave). ${KS_RULE}
 Responde SOLO con JSON: {"clave":"sol","armadura":0,"compas":"4/4"}. "clave" es "sol", "fa", "do" u "otra"; "compas" es la indicación de compás si se ve, o null.`;
@@ -1407,13 +1412,13 @@ function ksHtml(){if(kStd)return esc(ksText(mq.ks));
 function keyStaff(){const k=mq.ks,KT=34,KS=15,kp=p=>KT+(10-p)*KS,KH=KT*2+12*KS,x0=14,keyX=132;
  const km=mq.km.slice().sort((x,y)=>(ORD[String(x.a)].indexOf(LOf(x.p))+(x.a>0?0:.5))-(ORD[String(y.a)].indexOf(LOf(y.p))+(y.a>0?0:.5)));
  let s=`<svg viewBox="0 0 ${VW} ${KH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Clave de sol con ${esc(ksText(k))}">`;
- for(let i=0;i<5;i++){const y=kp(i*2);s+=`<line x1="${x0}" x2="${VW-10}" y1="${y}" y2="${y}" stroke="#fff" stroke-width="2.2"/>`}
- s+=`<text class="mus" x="${x0+8}" y="${kp(2)+1}" font-size="${KS*2*3.8}" fill="#fff">𝄞</text>`;
+ for(let i=0;i<5;i++){const y=kp(i*2);s+=`<line x1="${x0}" x2="${VW-10}" y1="${y}" y2="${y}" stroke="var(--btnt)" stroke-width="2.2"/>`}
+ s+=`<text class="mus" x="${x0+8}" y="${kp(2)+1}" font-size="${KS*2*3.8}" fill="var(--btnt)">𝄞</text>`;
  km.forEach((m,i)=>{const p=m.p,sh=m.a>0;
-  if(p>10)for(let q=12;q<=p;q+=2)s+=`<line x1="${keyX+i*25-6}" x2="${keyX+i*25+18}" y1="${kp(q)}" y2="${kp(q)}" stroke="#fff" stroke-width="2"/>`;
-  if(p<-1)for(let q=-2;q>=p;q-=2)s+=`<line x1="${keyX+i*25-6}" x2="${keyX+i*25+18}" y1="${kp(q)}" y2="${kp(q)}" stroke="#fff" stroke-width="2"/>`;
-  s+=`<text class="mus" x="${keyX+i*25}" y="${kp(p)+(sh?KS*.62:KS*.42)}" font-size="${KS*2.6}" fill="#fff">${sh?'♯':'♭'}</text>`});
- if(!km.length)s+=`<text x="${keyX+10}" y="${kp(4)+6}" font-size="15" fill="#fff">toca para poner ${mq.kacc>0?'♯':'♭'}</text>`;
+  if(p>10)for(let q=12;q<=p;q+=2)s+=`<line x1="${keyX+i*25-6}" x2="${keyX+i*25+18}" y1="${kp(q)}" y2="${kp(q)}" stroke="var(--btnt)" stroke-width="2"/>`;
+  if(p<-1)for(let q=-2;q>=p;q-=2)s+=`<line x1="${keyX+i*25-6}" x2="${keyX+i*25+18}" y1="${kp(q)}" y2="${kp(q)}" stroke="var(--btnt)" stroke-width="2"/>`;
+  s+=`<text class="mus" x="${keyX+i*25}" y="${kp(p)+(sh?KS*.62:KS*.42)}" font-size="${KS*2.6}" fill="var(--btnt)">${sh?'♯':'♭'}</text>`});
+ if(!km.length)s+=`<text x="${keyX+10}" y="${kp(4)+6}" font-size="15" fill="var(--btnt)">toca para poner ${mq.kacc>0?'♯':'♭'}</text>`;
  for(let p=-2;p<=12;p++)s+=`<rect data-k="${p}" x="0" y="${kp(p)-KS/2}" width="${VW}" height="${KS}" fill="transparent"/>`;
  return s+'</svg>'}
 function ktoggle(p){const L=LOf(p);const i=mq.km.findIndex(m=>m.p===p);
@@ -1422,15 +1427,15 @@ function ktoggle(p){const L=LOf(p);const i=mq.km.findIndex(m=>m.p===p);
 function staff(){
  const k=mq.ks,x0=14,noteX=VW/2-10;
  let s=`<svg viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pentagrama de las notas">`;
- for(let i=0;i<5;i++){const y=yOf(i*2);s+=`<line x1="${x0}" x2="${VW-10}" y1="${y}" y2="${y}" stroke="#1f2326" stroke-width="2"/>`}
+ for(let i=0;i<5;i++){const y=yOf(i*2);s+=`<line x1="${x0}" x2="${VW-10}" y1="${y}" y2="${y}" stroke="var(--tinta)" stroke-width="2"/>`}
  const ns=mq.notes.map(n=>({n,p:pasoOf(n)})).sort((a,b)=>a.p-b.p);let last=-99,shift=false;
  for(const {n,p} of ns){shift=(p-last===1)&&!shift;last=p;const x=noteX+(shift?SP*1.55:0),y=yOf(p);
-  for(let q=-2;q>=p;q-=2)s+=`<line x1="${noteX-SP*1.3}" x2="${noteX+SP*2.9}" y1="${yOf(q)}" y2="${yOf(q)}" stroke="#1f2326" stroke-width="2"/>`;
-  for(let q=10;q<=p;q+=2)s+=`<line x1="${noteX-SP*1.3}" x2="${noteX+SP*2.9}" y1="${yOf(q)}" y2="${yOf(q)}" stroke="#1f2326" stroke-width="2"/>`;
-  s+=`<ellipse cx="${x}" cy="${y}" rx="${SP*.78}" ry="${SP*.58}" transform="rotate(-20 ${x} ${y})" fill="#1f2326"/>`;
-  if(n.a!==ksAlter(n.L,k))s+=`<text class="mus" x="${noteX-SP*2.6}" y="${y+SP*.5}" font-size="${SP*2.2}" fill="#e8672a">${n.a>0?'♯':n.a<0?'♭':'♮'}</text>`;
-  s+=`<text x="${noteX+SP*(shift?4.6:3.4)+6}" y="${y+6}" font-size="17" fill="#555b61" stroke="#f4f5f1" stroke-width="5" paint-order="stroke">${esc(N(n))}</text>`}
- if(!ns.length)s+=`<text x="${VW/2}" y="${yOf(-4)+6}" font-size="16" text-anchor="middle" fill="#8a9096">Toca una línea o un espacio</text>`;
+  for(let q=-2;q>=p;q-=2)s+=`<line x1="${noteX-SP*1.3}" x2="${noteX+SP*2.9}" y1="${yOf(q)}" y2="${yOf(q)}" stroke="var(--tinta)" stroke-width="2"/>`;
+  for(let q=10;q<=p;q+=2)s+=`<line x1="${noteX-SP*1.3}" x2="${noteX+SP*2.9}" y1="${yOf(q)}" y2="${yOf(q)}" stroke="var(--tinta)" stroke-width="2"/>`;
+  s+=`<ellipse cx="${x}" cy="${y}" rx="${SP*.78}" ry="${SP*.58}" transform="rotate(-20 ${x} ${y})" fill="var(--tinta)"/>`;
+  if(n.a!==ksAlter(n.L,k))s+=`<text class="mus" x="${noteX-SP*2.6}" y="${y+SP*.5}" font-size="${SP*2.2}" fill="var(--tinta)">${n.a>0?'♯':n.a<0?'♭':'♮'}</text>`;
+  s+=`<text x="${noteX+SP*(shift?4.6:3.4)+6}" y="${y+6}" font-size="17" fill="var(--tinta)" stroke="var(--papel)" stroke-width="5" paint-order="stroke">${esc(N(n))}</text>`}
+ if(!ns.length)s+=`<text x="${VW/2}" y="${yOf(-4)+6}" font-size="16" text-anchor="middle" fill="var(--tinta)">Toca una línea o un espacio</text>`;
  for(let p=PMIN;p<=PMAX;p++)s+=`<rect data-p="${p}" x="0" y="${yOf(p)-SP/2}" width="${VW}" height="${SP}" fill="transparent"/>`;
  return s+'</svg>'}
 function nameLine(){const el=$('mqname');if(!mq.notes.length){el.innerHTML='<span class="hint">Toca las notas en el pentagrama o escribe el acorde.</span>';return}

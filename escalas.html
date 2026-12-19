@@ -9,10 +9,9 @@
 /* VOICE: claro y de taller, como el cuaderno de un profesor de cuerdas.
    IDEA: la tabla de mástil de un método de armonía, impresa a gran tamaño.
    PICTURE: el diapasón de palisandro con las notas de la escala; la tónica en bermellón.
-   COLOUR and TYPE: blanco, palisandro, bermellón para la tónica, verde azulado para el acorde; Alegreya.
+   COLOUR and TYPE: marfil #F6EEDF, petróleo #09272D y cobre #C9552F para la tónica; Alegreya.
    LAYOUT: controles arriba, mástil grande, fórmula, acordes y diagramas en los cuatro instrumentos. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141011);--ink:light-dark(#1b1513,#f2ece8);--mute:light-dark(#6b605b,#a99d97);--line:light-dark(#e6e0dc,#332a28);--wood:#4a2b1f;--wood2:#3a2017;--fret:#cfc8bd;--str:#e8dccb;--root:#d9391f;--tone:#0f7b74;--chip:light-dark(#f4f0ed,#221b1a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#F6EEDF;--ink:#09272D;--mute:#09272D;--line:#09272D;--wood:#09272D;--wood2:#09272D;--fret:#F6EEDF;--str:#F6EEDF;--root:#C9552F;--tone:#09272D;--chip:#F6EEDF}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 .band{padding:clamp(20px,3vw,44px) max(5vw,16px)}
@@ -23,7 +22,7 @@ h2{font:700 26px/1.15 Alegreya,Georgia,serif;margin:0 0 12px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
 .lab{font-weight:700;margin-inline-end:4px;min-width:84px}
 button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
-button[aria-pressed=true]{background:var(--wood);color:#fff;border-color:var(--wood)}
+button[aria-pressed=true]{background:var(--wood);color:#F6EEDF;border-color:var(--wood)}
 button:focus-visible,select:focus-visible{outline:3px solid var(--root);outline-offset:2px}
 .keys button{min-width:56px;padding:0 8px}
 .board{background:var(--wood2);border-radius:12px;padding:12px 8px 6px;overflow-x:auto}
@@ -39,7 +38,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--root);outline-
 .chords{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .chords button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;min-height:64px;line-height:1.2}
 .chords small{color:var(--mute);font-size:13px}
-.chords button[aria-pressed=true] small{color:#eadbd2}
+.chords button[aria-pressed=true] small{color:#F6EEDF}
 .diag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px}
 .card{border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
 .card h3{margin:0;font-size:18px}.card p{margin:2px 0 8px;color:var(--mute);font-size:14px}
@@ -50,9 +49,10 @@ ul.sup{margin:0;padding-inline-start:20px;max-width:80ch}ul.sup li{margin:0 0 6p
 hr{border:0;border-top:1px solid var(--line);margin:0}
 @media(max-width:600px){.chords{grid-template-columns:repeat(4,minmax(0,1fr))}.lab{min-width:100%}}
 @media(prefers-reduced-motion:no-preference){.board circle{transition:fill .2s}}
+h1{color:var(--root)}
 </style>
 </head>
-<body><p style="margin:0;padding:10px 16px;font:15px system-ui;background:#2a2e32"><a href="./" style="color:#f07a35">‹ Volver a Del pentagrama al acorde</a></p>
+<body><p style="margin:0;padding:10px 16px;font:15px system-ui;background:#09272D"><a href="./" style="color:#F6EEDF">‹ Volver a Del pentagrama al acorde</a></p>
 <header class="band"><div class="wrap">
   <h1>Bases de escalas</h1>
   <p class="sub">Elige tónica, escala e instrumento. El mástil muestra las notas de la escala; toca un acorde diatónico para ver sus notas en el mástil y su diagrama en guitarra, charango, tiple y cuatro.</p>
@@ -66,7 +66,7 @@ hr{border:0;border-top:1px solid var(--line);margin:0}
 
 <section class="band" style="padding-top:0"><div class="wrap">
   <div class="board" id="board" aria-label="Mástil"></div>
-  <div class="legend"><span><i class="dot" style="background:var(--root)"></i>Tónica</span><span><i class="dot" style="background:#fff;border:1px solid #999"></i>Nota de la escala</span><span><i class="dot" style="background:var(--tone)"></i>Nota del acorde elegido</span><span id="tuning"></span></div>
+  <div class="legend"><span><i class="dot" style="background:var(--root)"></i>Tónica</span><span><i class="dot" style="background:#09272D;border:2px solid #F6EEDF;outline:1px solid #09272D"></i>Nota de la escala (aro)</span><span><i class="dot" style="background:#F6EEDF;border:1px solid #09272D"></i>Nota del acorde elegido (clara y rellena)</span><span id="tuning"></span></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap facts">
@@ -171,20 +171,20 @@ function boardSVG(inst,scale,f,chord){
   const xf=k=>x0+fw*k, xc=k=>k===0?L+fw*.3:x0+fw*(k-.5);
   const spc=scale.map(pcOf),cpc=chord?chord.notes.map(pcOf):[];
   let g=`<rect x="${x0}" y="${top-12}" width="${W-R-x0}" height="${gap*(S-1)+24}" fill="var(--wood)" rx="3"/>`;
-  [3,5,7,9].forEach(k=>g+=`<circle cx="${xc(k)}" cy="${top+gap*(S-1)/2}" r="6" fill="#8a6a55"/>`);
-  g+=`<circle cx="${xc(12)}" cy="${top+gap*(S-1)/2-gap*.7}" r="6" fill="#8a6a55"/><circle cx="${xc(12)}" cy="${top+gap*(S-1)/2+gap*.7}" r="6" fill="#8a6a55"/>`;
-  for(let k=0;k<=F;k++)g+=`<line x1="${xf(k)}" x2="${xf(k)}" y1="${top-12}" y2="${top+gap*(S-1)+12}" stroke="${k?'var(--fret)':'#f3ede4'}" stroke-width="${k?2:6}"/>`;
-  for(let k=1;k<=F;k++)g+=`<text x="${xc(k)}" y="${H-6}" fill="#cbb9ab" font-size="13" text-anchor="middle">${k}</text>`;
+  [3,5,7,9].forEach(k=>g+=`<circle cx="${xc(k)}" cy="${top+gap*(S-1)/2}" r="6" fill="#C9552F"/>`);
+  g+=`<circle cx="${xc(12)}" cy="${top+gap*(S-1)/2-gap*.7}" r="6" fill="#C9552F"/><circle cx="${xc(12)}" cy="${top+gap*(S-1)/2+gap*.7}" r="6" fill="#C9552F"/>`;
+  for(let k=0;k<=F;k++)g+=`<line x1="${xf(k)}" x2="${xf(k)}" y1="${top-12}" y2="${top+gap*(S-1)+12}" stroke="${k?'var(--fret)':'#F6EEDF'}" stroke-width="${k?2:6}"/>`;
+  for(let k=1;k<=F;k++)g+=`<text x="${xc(k)}" y="${H-6}" fill="#F6EEDF" font-size="13" text-anchor="middle">${k}</text>`;
   const rows=inst.s.map((s,i)=>[s,i]).reverse();
   rows.forEach(([[o,lab]],j)=>{const y=top+gap*j;
     g+=`<line x1="${x0}" x2="${W-R}" y1="${y}" y2="${y}" stroke="var(--str)" stroke-width="${1+ (S-1-j)*.25}"/>`;
     const on=scale.find(n=>pcOf(n)===o%12);
-    g+=`<text x="6" y="${y+5}" fill="#e9ddd2" font-size="14">${lab} ${on?'':''}</text>`;
+    g+=`<text x="6" y="${y+5}" fill="#F6EEDF" font-size="14">${lab} ${on?'':''}</text>`;
     for(let k=0;k<=F;k++){const pc=(o+k)%12,ix=spc.indexOf(pc);if(ix<0)continue;
       const isR=ix===0,inC=cpc.includes(pc),dim=chord&&!inC;
-      const fill=isR?'var(--root)':inC?'var(--tone)':'#fff',tc=isR||inC?'#fff':'#1b1513';
+      const fill=isR?'var(--root)':inC?'#F6EEDF':'#09272D',tc=inC&&!isR?'#09272D':'#F6EEDF';
       const lbl=st.deg?degLabel(f,ix):nm(scale[ix]);
-      g+=`<g opacity="${dim?.35:1}"><circle cx="${xc(k)}" cy="${y}" r="13" fill="${fill}" stroke="#1b1513" stroke-width=".8"/><text x="${xc(k)}" y="${y+4.5}" font-size="${lbl.length>3?10:12}" font-weight="700" text-anchor="middle" fill="${tc}">${lbl}</text></g>`}});
+      g+=`<g opacity="${dim?.35:1}"><circle cx="${xc(k)}" cy="${y}" r="13" fill="${fill}" stroke="#F6EEDF" stroke-width="1.6"/><text x="${xc(k)}" y="${y+4.5}" font-size="${lbl.length>3?10:12}" font-weight="700" text-anchor="middle" fill="${tc}">${lbl}</text></g>`}});
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Mástil de ${inst.name}">${g}</svg>`}
 
 function degLabel(f,i){const d=f[i]-MAJ[i];return(d<0?'♭'.repeat(-d):'♯'.repeat(d))+(i+1)}
@@ -201,7 +201,7 @@ function boxSVG(inst,v,chord){
     if(f<0){g+=`<text x="${x}" y="${T-12}" font-size="15" text-anchor="middle" fill="currentColor">×</text>`;return}
     const pc=(o+f)%12,ci=pcs.indexOf(pc),deg=['1','3','5','7'][ci],isR=ci===0;
     if(f===0)g+=`<circle cx="${x}" cy="${T-16}" r="7" fill="none" stroke="${isR?'var(--root)':'currentColor'}" stroke-width="1.6"/>`;
-    else{const y=T+(f-base+.5)*fh;g+=`<circle cx="${x}" cy="${y}" r="11" fill="${isR?'var(--root)':'var(--tone)'}"/><text x="${x}" y="${y+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">${deg}</text>`}
+    else{const y=T+(f-base+.5)*fh;g+=`<circle cx="${x}" cy="${y}" r="11" fill="${isR?'var(--root)':'var(--tone)'}"/><text x="${x}" y="${y+4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="#F6EEDF">${deg}</text>`}
     g+=`<text x="${x}" y="${H-6}" font-size="12" text-anchor="middle" fill="currentColor">${nm(chord.notes[ci])}</text>`});
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de ${chord.name} en ${inst.name}">${g}</svg>`}
 
